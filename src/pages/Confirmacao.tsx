@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 
+import { cn } from "@/lib/utils";
+import { separarVersiculo } from "@/lib/oracao";
+import { useSessao } from "@/contexts/SessaoContext";
+
 import { apiFetch, PastoralApiError } from "@/lib/api";
 import { formatarDataHora } from "@/lib/datetime";
 import type { PixDoPedido, StatusPedido, StatusPublico } from "@/types/pedido-status.types";
 import {
-  MSG_ORACAO_ENVIADA_EMAIL,
   MSG_REAGENDADO,
   MSG_ERRO_DEFINITIVO,
 } from "@/lib/pastoral_messages";
@@ -13,12 +16,19 @@ import {
 import { StickyNav } from "@/components/clama/StickyNav";
 import { Footer } from "@/components/clama/Footer";
 import { ConviteDeSenha } from "@/components/clama/ConviteDeSenha";
-import { WhatsAppShareButton } from "@/components/clama/WhatsAppShareButton";
+import { buildWhatsAppShareUrl } from "@/components/clama/WhatsAppShareButton";
+import { Etapas } from "@/components/clama/Etapas";
+import { Button, buttonVariants } from "@/components/ui/button";
 import PastoralAlert from "@/components/utility/PastoralAlert";
 import LoadingSpinner from "@/components/utility/LoadingSpinner";
 
 const MSG_PREPARANDO =
-  "Estamos preparando sua oração. Ela também chega no seu e-mail. Pode fechar esta página, nada se perde.";
+  "Estamos escrevendo sua oração com ajuda de IA, a partir das suas palavras. Ela também chega no seu e-mail. Pode fechar esta página, nada se perde.";
+// Enquanto a oração não chega (sem status ainda = carregando).
+const EM_ORACAO: (StatusPedido | undefined)[] = [undefined, "PAGO", "GERANDO_ORACAO", "ORACAO_GERADA", "AGUARDANDO_NOVA_TENTATIVA"];
+const linha = cn(buttonVariants({ variant: "linha", size: null }));
+const texto = cn(buttonVariants({ variant: "texto", size: null }));
+const badge = "inline-flex items-center rounded-full border px-[13px] py-1.5 text-[11.5px] font-semibold uppercase tracking-[.14em]";
 const POLL_INTERVAL_MS = 5000;
 // ~15 min: enquanto aguarda o pagamento Pix e a oração, seguimos consultando o status.
 const MAX_POLL_ATTEMPTS = 180;
@@ -74,8 +84,8 @@ function getStatusMessage(status: StatusPedido | undefined, pastoralMessage?: st
       };
     case "ENVIADA":
       return {
-        title: "Sua oração já está aí!",
-        message: MSG_ORACAO_ENVIADA_EMAIL,
+        title: "Sua oração foi entregue",
+        message: "Ela também chegou no seu e-mail.",
         isComplete: true,
         isError: false,
         isWaiting: false,
@@ -116,8 +126,10 @@ export default function Confirmacao() {
   const [searchParams] = useSearchParams();
   const pedidoId = searchParams.get("pedido_id");
   // O token de senha chega só pelo state do router (nunca pela URL).
-  const estado = useLocation().state as { tokenDeSenha?: string | null } | null;
+  const estado = useLocation().state as { tokenDeSenha?: string | null; nome?: string } | null;
   const tokenDeSenha = estado?.tokenDeSenha;
+  const estadoNome = estado?.nome;
+  const { usuario } = useSessao();
   // Veio da confirmação do freemium (a chave existe) e a conta já tinha senha: o token é null.
   const jaTemConta = estado !== null && "tokenDeSenha" in estado && !tokenDeSenha;
 
@@ -242,234 +254,234 @@ export default function Confirmacao() {
 
   const statusInfo = getStatusMessage(status, pedido?.mensagemPastoral);
 
+  // O nome vem do state da Entrega ou da sessão; só o primeiro.
+  const primeiroNome = (estadoNome ?? usuario?.nomeCompleto ?? "").trim().split(/\s+/)[0];
+  const entregue = status === "ENVIADA" && !!oracaoGerada;
+  const emOracao = EM_ORACAO.includes(status);
+  const { oracao, versiculo } = separarVersiculo(oracaoGerada);
+
   return (
-    <div className="min-h-screen bg-white">
+    <div className="faixa-noite min-h-screen text-clama-cream">
       <StickyNav />
 
-      <main className="max-w-[480px] mx-auto px-6 py-12 text-center">
-        {erroNaTela && (
-          <div className="mb-8">
-            <PastoralAlert variant="error">{erroNaTela}</PastoralAlert>
-            <div className="mt-6">
-              <Link to="/">
-                <button className="bg-white text-clama-night border-[1.5px] border-clama-night py-[0.85rem] px-8 text-[0.95rem] font-semibold font-sans rounded-full hover:bg-[#f9f5ff] transition-colors">
-                  Voltar para o início
-                </button>
-              </Link>
+      <main id="conteudo" tabIndex={-1} className="outline-none">
+        {/* O stepper foi desenhado para fundo creme. */}
+        {!erroNaTela && (
+          <div className="faixa-creme">
+            <div className="mx-auto max-w-[680px] px-4 pt-6 md:px-8">
+              <Etapas atual={3} />
             </div>
           </div>
         )}
 
-        {!erroNaTela && (
-          <>
-            {/* Icon */}
-            <div className="w-20 h-20 bg-[#fffbee] border-[3px] border-clama-gold rounded-full flex items-center justify-center mx-auto mb-6">
-              {isLoading ? (
-                <LoadingSpinner size={32} />
-              ) : statusInfo.isError ? (
-                <span className="text-[2rem]" role="img" aria-label="Atenção">
-                  😔
-                </span>
-              ) : statusInfo.isWaiting ? (
-                <span className="text-[2rem]" role="img" aria-label="Aguardando">
-                  ⏳
-                </span>
-              ) : (
-                <span className="text-[2rem]" role="img" aria-label="Oração">
-                  🙏
-                </span>
-              )}
-            </div>
-
-            {/* Title */}
-            <h1 className="font-serif text-[1.7rem] text-clama-night mb-3">
-              {statusInfo.title}
-            </h1>
-
-            {/* Message */}
-            {statusInfo.isError ? (
-              <div className="mb-8">
-                <PastoralAlert variant="error">{statusInfo.message}</PastoralAlert>
-              </div>
-            ) : statusInfo.isWaiting ? (
-              <div className="mb-8">
-                <PastoralAlert variant="info">{statusInfo.message}</PastoralAlert>
-              </div>
-            ) : (
-              <p className="font-sans text-[#666] text-[0.95rem] leading-relaxed mb-8">
-                {statusInfo.message}
-              </p>
-            )}
-
-            {/* Pix — QR + copia-e-cola enquanto aguardando o pagamento */}
-            {status === "AGUARDANDO_PAGAMENTO" && pixQrCode && (
-              <div className="border-[1.5px] border-clama-gold/50 rounded-xl p-6 bg-[#fffbee] mb-8">
-                {pix?.qrBase64 && (
-                  <img
-                    src={`data:image/png;base64,${pix.qrBase64}`}
-                    alt="QR code Pix para pagamento"
-                    className="w-52 h-52 mx-auto mb-4 rounded-lg bg-white p-2"
-                  />
-                )}
-                <p className="font-sans text-[#666] text-[0.8rem] mb-2">
-                  Ou copie o código Pix (copia e cola):
-                </p>
-                <div className="flex items-stretch gap-2">
-                  <code className="flex-1 min-w-0 truncate text-left font-mono text-[0.75rem] text-clama-night bg-white border border-[#e0d8f0] rounded-lg px-3 py-2">
-                    {pixQrCode}
-                  </code>
-                  <button
-                    type="button"
-                    onClick={copiarPix}
-                    className="shrink-0 bg-clama-night text-white text-[0.8rem] font-semibold font-sans rounded-lg px-4 hover:bg-clama-night/90 transition-colors"
-                  >
-                    {pixCopiado ? "Copiado!" : "Copiar"}
-                  </button>
+        <section className={cn(entregue ? "faixa-hero" : "faixa-noite", "px-4 pb-[72px] pt-14 md:px-8")}>
+          <div className="mx-auto flex max-w-[680px] flex-col items-center gap-[18px] text-center">
+            {erroNaTela ? (
+              <>
+                <div className="w-full text-left">
+                  <PastoralAlert variant="error">{erroNaTela}</PastoralAlert>
                 </div>
-                <p className="font-sans text-[#aaa] text-[0.72rem] mt-3">
-                  Pague no app do seu banco. A confirmação é automática — esta
-                  tela avança sozinha.
-                  {pix?.expiraEm && <> Este Pix vale até {formatarDataHora(pix.expiraEm)}.</>}
-                </p>
-                {erroPix && <div className="mt-4"><PastoralAlert variant="error">{erroPix}</PastoralAlert></div>}
-                {pixVencido && (
-                  <div className="mt-4">
-                    <p className="font-sans text-[#666] text-[0.8rem] mb-2">Este Pix venceu. Gere um novo para pagar.</p>
-                    <button
-                      type="button"
-                      onClick={() => void pedirPix()}
-                      disabled={gerandoPix}
-                      className="bg-clama-night text-white py-[0.7rem] px-6 text-[0.9rem] font-semibold font-sans rounded-full hover:bg-clama-night/90 transition-colors disabled:opacity-60"
-                    >
-                      Gerar novo Pix
-                    </button>
+                <Link to="/" className={linha}>
+                  Voltar para o início
+                </Link>
+              </>
+            ) : (
+              <>
+                {(emOracao || entregue) && (
+                  <div className={cn("arco mb-4", entregue && "feito")} aria-hidden="true">
+                    <span className="beam"></span>
+                    <span className="floor"></span>
+                    <span className="knob">
+                      <i></i>
+                      <i></i>
+                      <i></i>
+                    </span>
                   </div>
                 )}
-              </div>
-            )}
+                {entregue ? (
+                  <span className={cn(badge, "border-[rgba(52,211,153,.45)] bg-[rgba(52,211,153,.1)] text-clama-ok")}>
+                    Oração entregue
+                  </span>
+                ) : (
+                  emOracao &&
+                  status && (
+                    <span className={cn(badge, "border-clama-lilac/50 bg-clama-lilac/[.14] text-clama-lilac-pale")}>Em oração</span>
+                  )
+                )}
 
-            {status === "AGUARDANDO_PAGAMENTO" && !pixQrCode && (
-              <div className="mb-8">
-                {erroPix ? (
+                {entregue ? (
                   <>
-                    <PastoralAlert variant="error">{erroPix}</PastoralAlert>
-                    <button
-                      type="button"
-                      onClick={() => void pedirPix()}
-                      disabled={gerandoPix}
-                      className="mt-4 bg-clama-night text-white py-[0.7rem] px-6 text-[0.9rem] font-semibold font-sans rounded-full hover:bg-clama-night/90 transition-colors disabled:opacity-60"
-                    >
-                      Tentar de novo
-                    </button>
+                    {/* É o que a impressão (PDF) leva. */}
+                    <article data-imprimir className="cartao-oracao mt-2 w-full" aria-labelledby="oracao-titulo">
+                      <h1
+                        id="oracao-titulo"
+                        tabIndex={-1}
+                        className="text-[11.5px] font-semibold uppercase tracking-[.3em] text-clama-gold outline-none"
+                      >
+                        Sua oração
+                      </h1>
+                      <div className="txt">
+                        {oracao.split(/\n\s*\n/).map((p, i) => (
+                          <p key={i} className="whitespace-pre-line">
+                            {p}
+                          </p>
+                        ))}
+                      </div>
+                      {versiculo && <p className="vs whitespace-pre-line">{versiculo}</p>}
+                      <p className="mt-6 text-[12.5px] text-clama-ink-mute">
+                        Escrita com ajuda de IA a partir das suas palavras.
+                      </p>
+                    </article>
+                    <div className="flex flex-wrap justify-center gap-x-[18px] gap-y-1">
+                      <Button variant="texto" type="button" onClick={() => window.print()}>
+                        Baixar em PDF
+                      </Button>
+                      <a href={buildWhatsAppShareUrl(oracaoGerada)} target="_blank" rel="noopener noreferrer" className={texto}>
+                        Compartilhar no WhatsApp
+                      </a>
+                    </div>
+                    <p className="text-[12.5px] text-clama-ink-mute">{statusInfo.message}</p>
                   </>
                 ) : (
-                  <div className="flex items-center justify-center gap-2 text-[#888] text-sm">
-                    <LoadingSpinner size={16} />
-                    <span>Gerando seu Pix...</span>
+                  <>
+                    <h1
+                      tabIndex={-1}
+                      className="font-display text-[clamp(36px,5vw,56px)] leading-[1.05] tracking-[-0.015em] outline-none"
+                    >
+                      {emOracao ? (
+                        <>
+                          Seu clamor foi recebido
+                          {primeiroNome && (
+                            <>
+                              , <em className="text-clama-gold">{primeiroNome}</em>
+                            </>
+                          )}
+                          .
+                        </>
+                      ) : (
+                        statusInfo.title
+                      )}
+                    </h1>
+
+                    {statusInfo.isError || statusInfo.isWaiting ? (
+                      <div className="w-full text-left">
+                        <PastoralAlert variant={statusInfo.isError ? "error" : "info"}>{statusInfo.message}</PastoralAlert>
+                      </div>
+                    ) : (
+                      <p className="max-w-[46ch] text-clama-ink-soft">{statusInfo.message}</p>
+                    )}
+
+                    {/* Pix — QR + copia-e-cola enquanto aguardando o pagamento */}
+                    {status === "AGUARDANDO_PAGAMENTO" && pixQrCode && (
+                      <div className="w-full max-w-[480px] border-[1.5px] border-clama-gold/50 rounded-xl p-6 bg-[#fffbee]">
+                        {pix?.qrBase64 && (
+                          <img
+                            src={`data:image/png;base64,${pix.qrBase64}`}
+                            alt="QR code Pix para pagamento"
+                            className="w-52 h-52 mx-auto mb-4 rounded-lg bg-white p-2"
+                          />
+                        )}
+                        <p className="font-sans text-[#666] text-[0.8rem] mb-2">
+                          Ou copie o código Pix (copia e cola):
+                        </p>
+                        <div className="flex items-stretch gap-2">
+                          <code className="flex-1 min-w-0 truncate text-left font-mono text-[0.75rem] text-clama-night bg-white border border-[#e0d8f0] rounded-lg px-3 py-2">
+                            {pixQrCode}
+                          </code>
+                          <button
+                            type="button"
+                            onClick={copiarPix}
+                            className="shrink-0 bg-clama-night text-white text-[0.8rem] font-semibold font-sans rounded-lg px-4 hover:bg-clama-night/90 transition-colors"
+                          >
+                            {pixCopiado ? "Copiado!" : "Copiar"}
+                          </button>
+                        </div>
+                        <p className="font-sans text-[#666] text-[0.72rem] mt-3">
+                          Pague no app do seu banco. A confirmação é automática — esta
+                          tela avança sozinha.
+                          {pix?.expiraEm && <> Este Pix vale até {formatarDataHora(pix.expiraEm)}.</>}
+                        </p>
+                        {erroPix && <div className="mt-4"><PastoralAlert variant="error">{erroPix}</PastoralAlert></div>}
+                        {pixVencido && (
+                          <div className="mt-4">
+                            <p className="font-sans text-[#666] text-[0.8rem] mb-2">Este Pix venceu. Gere um novo para pagar.</p>
+                            <button
+                              type="button"
+                              onClick={() => void pedirPix()}
+                              disabled={gerandoPix}
+                              className="bg-clama-night text-white py-[0.7rem] px-6 text-[0.9rem] font-semibold font-sans rounded-full hover:bg-clama-night/90 transition-colors disabled:opacity-60"
+                            >
+                              Gerar novo Pix
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {status === "AGUARDANDO_PAGAMENTO" && !pixQrCode && (
+                      erroPix ? (
+                        <>
+                          <div className="w-full text-left">
+                            <PastoralAlert variant="error">{erroPix}</PastoralAlert>
+                          </div>
+                          <Button variant="linha" type="button" onClick={() => void pedirPix()} disabled={gerandoPix}>
+                            Tentar de novo
+                          </Button>
+                        </>
+                      ) : (
+                        <div className="flex items-center justify-center gap-2 text-clama-ink-mute text-sm">
+                          <LoadingSpinner size={16} />
+                          <span>Gerando seu Pix...</span>
+                        </div>
+                      )
+                    )}
+
+                    {/* Indicador do polling */}
+                    {!statusInfo.isComplete && !statusInfo.isError && !isLoading && (
+                      esgotado ? (
+                        <>
+                          <p className="text-clama-ink-soft text-sm">
+                            Sua oração ainda está sendo preparada e chegará no seu e-mail. Você pode fechar esta página.
+                          </p>
+                          <Button variant="linha" type="button" onClick={() => setRodada((r) => r + 1)}>
+                            Atualizar
+                          </Button>
+                        </>
+                      ) : (
+                        <div className="flex items-center justify-center gap-2 text-clama-ink-mute text-sm">
+                          <LoadingSpinner size={16} />
+                          <span>Atualizando status...</span>
+                        </div>
+                      )
+                    )}
+
+                    {statusInfo.isError && pedidoId && (
+                      <a href={`mailto:contato@clama.me?subject=Pedido%20${pedidoId.slice(0, 8)}`} className={linha}>
+                        Falar com a gente
+                      </a>
+                    )}
+
+                    <div className="my-2 flex flex-col items-center gap-[5px]" aria-hidden="true">
+                      <i className="h-px w-[140px] bg-clama-gold" />
+                      <i className="h-px w-[96px] bg-clama-gold opacity-60" />
+                      <i className="h-px w-[52px] bg-clama-gold opacity-35" />
+                    </div>
+                  </>
+                )}
+
+                {status && !["AGUARDANDO_PAGAMENTO", "AGUARDANDO_CONFIRMACAO_EMAIL", "CONFIRMACAO_EXPIRADA", "ERRO"].includes(status) && (
+                  <div className="w-full max-w-[480px] text-clama-night">
+                    <ConviteDeSenha tokenDeSenha={tokenDeSenha} jaTemConta={jaTemConta} />
                   </div>
                 )}
-              </div>
-            )}
 
-            {/* Compartilhar no WhatsApp (logo após o aviso, antes da oração) */}
-            {status === "ENVIADA" && oracaoGerada && (
-              <div className="mb-6">
-                <WhatsAppShareButton oracaoTexto={oracaoGerada} />
-              </div>
+                <Link to="/" className={texto}>
+                  Fazer um novo clamor
+                </Link>
+              </>
             )}
-
-            {/* Prayer Card — só após entrega; é o que a impressão (PDF) leva */}
-            {status === "ENVIADA" && oracaoGerada && (
-              <div data-imprimir className="border border-clama-gold/40 rounded-xl p-6 bg-[#fffbee] mb-3 text-left">
-                <p className="font-sans text-clama-accent text-[0.78rem] tracking-[1px] uppercase mb-3">
-                  Sua oração
-                </p>
-                <p className="font-display text-clama-night text-[1.05rem] leading-relaxed whitespace-pre-line">
-                  {oracaoGerada}
-                </p>
-                <p className="font-sans text-[#888] text-[0.78rem] mt-4">
-                  Escrita com ajuda de IA a partir das suas palavras.
-                </p>
-              </div>
-            )}
-            {status === "ENVIADA" && oracaoGerada && (
-              <div className="mb-6">
-                <button
-                  type="button"
-                  onClick={() => window.print()}
-                  className="font-sans text-[0.85rem] text-clama-night underline"
-                >
-                  Baixar em PDF
-                </button>
-              </div>
-            )}
-
-            {status && !["AGUARDANDO_PAGAMENTO", "AGUARDANDO_CONFIRMACAO_EMAIL", "CONFIRMACAO_EXPIRADA", "ERRO"].includes(status) && (
-              <ConviteDeSenha tokenDeSenha={tokenDeSenha} jaTemConta={jaTemConta} />
-            )}
-
-            {/* Verse Card */}
-            <div className="border border-[#e0d8f0] rounded-xl p-5 bg-clama-cream mb-8">
-              <p className="font-serif text-[#444] text-[0.95rem] italic leading-relaxed">
-                "O Espírito do Senhor está sobre mim, porque me ungiu para evangelizar os pobres. Enviou-me para proclamar libertação aos cativos."
-              </p>
-              <p className="font-sans text-[#8a5cf6] text-[0.78rem] tracking-[1px] uppercase mt-2">
-                Lucas 4:18
-              </p>
-            </div>
-
-            {/* Loading indicator for polling */}
-            {!statusInfo.isComplete && !statusInfo.isError && !isLoading && (
-              esgotado ? (
-                <div className="mb-6">
-                  <p className="font-sans text-[#666] text-sm mb-3">
-                    Sua oração ainda está sendo preparada e chegará no seu e-mail. Você pode fechar esta página.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => setRodada((r) => r + 1)}
-                    className="bg-white text-clama-night border-[1.5px] border-clama-night py-[0.6rem] px-6 text-[0.9rem] font-semibold font-sans rounded-full hover:bg-[#f9f5ff] transition-colors"
-                  >
-                    Atualizar
-                  </button>
-                </div>
-              ) : (
-                <div className="flex items-center justify-center gap-2 text-[#aaa] text-sm mb-6">
-                  <LoadingSpinner size={16} />
-                  <span>Atualizando status...</span>
-                </div>
-              )
-            )}
-
-            {/* Contact button for errors */}
-            {statusInfo.isError && pedidoId && (
-              <a
-                href={`mailto:contato@clama.me?subject=Pedido%20${pedidoId.slice(0, 8)}`}
-                className="inline-block mb-4"
-              >
-                <button className="bg-white text-clama-night border-[1.5px] border-clama-night py-[0.85rem] px-8 text-[0.95rem] font-semibold font-sans rounded-full hover:bg-[#f9f5ff] transition-colors">
-                  Falar com a gente
-                </button>
-              </a>
-            )}
-
-            {/* Compartilhar no WhatsApp (segunda CTA, após o versículo) */}
-            {status === "ENVIADA" && oracaoGerada && (
-              <div className="mb-4">
-                <WhatsAppShareButton oracaoTexto={oracaoGerada} />
-              </div>
-            )}
-
-            {/* CTA */}
-            <div>
-              <Link to="/">
-                <button className="bg-white text-clama-night border-[1.5px] border-clama-night py-[0.85rem] px-8 text-[0.95rem] font-semibold font-sans rounded-full hover:bg-[#f9f5ff] transition-colors">
-                  Levar outro clamor
-                </button>
-              </Link>
-            </div>
-          </>
-        )}
+          </div>
+        </section>
       </main>
 
       <Footer />

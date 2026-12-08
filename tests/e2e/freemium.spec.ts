@@ -71,7 +71,7 @@ test("3 e 4: o link tira o token da URL e confirma; a oração vem na tela, a se
   await expect.poll(() => new URL(page.url()).hash.includes("token")).toBe(false)
   await page.getByRole("button", { name: "Confirmar minha oração" }).click()
   await expect(page).toHaveURL(/\/confirmacao\?pedido_id=[0-9a-f-]{36}$/)
-  await expect(page.getByRole("heading", { name: "Sua oração já está aí!" })).toBeVisible({ timeout: 40_000 })
+  await expect(page.getByRole("heading", { name: "Sua oração", exact: true })).toBeVisible({ timeout: 40_000 })
   await expect(page.getByText(ORACAO_PADRAO, { exact: true })).toBeVisible()
   await expect(page.getByText("Escrita com ajuda de IA a partir das suas palavras.")).toBeVisible()
 

@@ -114,7 +114,7 @@ test("doação anônima: tema, texto, R$ 25 para a instituição, Pix pago e a o
   expect(await r.json()).toEqual({ status: "ok" })
 
   // polling de 5 s: sai do Pix e a oração aparece na tela (a Claude simulada responde na hora)
-  await expect(page.getByRole("heading", { name: "Sua oração já está aí!" })).toBeVisible({ timeout: 30_000 })
+  await expect(page.getByRole("heading", { name: "Sua oração", exact: true })).toBeVisible({ timeout: 30_000 })
   await expect(page.getByText(ORACAO_PADRAO, { exact: true })).toBeVisible()
   await expect(page.getByText("Escrita com ajuda de IA a partir das suas palavras.")).toBeVisible()
   await expect(page.getByText(`00020126-e2e-copia-e-cola-${DOADORA.cpf}`)).toHaveCount(0)

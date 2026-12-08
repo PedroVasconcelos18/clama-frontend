@@ -116,7 +116,7 @@ test("doação paga: a confirmação mostra a oração gerada pela Claude simula
   await page.goto(`/confirmacao?pedido_id=${id}`)
   await expect(page.getByText("Quase lá — pague com Pix")).toBeVisible()
   await pagar(request, cpfDoacao, id)
-  await expect(page.getByRole("heading", { name: "Sua oração já está aí!" })).toBeVisible({ timeout: 30_000 })
+  await expect(page.getByRole("heading", { name: "Sua oração", exact: true })).toBeVisible({ timeout: 30_000 })
   await expect(page.getByText(ORACAO_PADRAO, { exact: true })).toBeVisible()
   await expect(page.getByText("Escrita com ajuda de IA a partir das suas palavras.")).toBeVisible()
   // a triagem do pedido (job triar-pedido) rodou contra a Claude simulada: SEM_RISCO

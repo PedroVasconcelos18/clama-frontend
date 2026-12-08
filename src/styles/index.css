@@ -337,4 +337,14 @@
     inset: 0 auto auto 0;
     width: 100%;
   }
+  /* A oração é clara sobre fundo noite; no papel, tinta escura e sem fundo
+     (vale também com "gráficos de fundo" ligados na impressão). */
+  body {
+    background: #fff !important;
+  }
+  [data-imprimir],
+  [data-imprimir] * {
+    color: #1a0a2e !important;
+    background: none !important;
+  }
 }

@@ -81,7 +81,7 @@ async function doarEPagar(page: Page, request: APIRequestContext, d: typeof MARI
   await expect(page.getByText(`00020126-e2e-copia-e-cola-${d.cpf}`)).toBeVisible()
   await aprovarNoMercadoPago(request, d.cpf, pedidoId, 100)
   expect((await webhookAssinado(request, d.cpf)).status()).toBe(200)
-  await expect(page.getByRole("heading", { name: /Seu clamor foi recebido|Sua oração já está aí!/ })).toBeVisible({ timeout: 15_000 })
+  await expect(page.getByRole("heading", { name: /^Seu clamor foi recebido|^Sua oração$/ })).toBeVisible({ timeout: 15_000 })
 }
 
 async function baixar(page: Page, abrir: () => Promise<void>) {

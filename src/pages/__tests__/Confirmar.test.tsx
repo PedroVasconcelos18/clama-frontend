@@ -55,7 +55,7 @@ describe("Confirmar (/confirmar)", () => {
       screen.getByText(/Link de confirmação inválido ou incompleto/i),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: /Fazer um novo pedido/i }),
+      screen.getByRole("link", { name: /Fazer um novo pedido/i }),
     ).toBeInTheDocument();
     // Sem CTA principal de confirmar
     expect(

@@ -201,6 +201,7 @@ describe("Entrega", () => {
     await userEvent.click(await screen.findByRole("radio", { name: /Casa Alfa/ }))
     await enviar()
     await waitFor(() => expect(screen.getByTestId("local")).toHaveTextContent("/confirmacao?pedido_id=ped-1"))
+    expect(screen.getByTestId("state")).toHaveTextContent('{"nome":"Maria Silva"}') // a espera chama pelo nome
     expect(aviso).toHaveBeenCalledWith(expect.stringMatching(/^Contribuição registrada\..*R\$\s12,50 vai para Casa Alfa/), expect.anything())
     expect(posts[0]!.path).toBe("/api/doacoes")
     expect(posts[0]!.corpo).toMatchObject({

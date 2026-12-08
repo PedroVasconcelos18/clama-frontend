@@ -72,7 +72,7 @@ describe("Confirmacao", () => {
   it("pedido pago nao pede Pix e mostra que a oracao esta a caminho", async () => {
     status.status = "PAGO"
     abrir()
-    expect(await screen.findByText("Seu clamor foi recebido")).toBeInTheDocument()
+    expect(await screen.findByRole("heading", { name: "Seu clamor foi recebido." })).toBeInTheDocument()
     expect(chamadas("POST", `/api/pedidos/${ID}/pix`)).toBe(0)
   })
 
@@ -99,7 +99,7 @@ describe("Confirmacao", () => {
     expect(await screen.findByText(PIX.copiaECola)).toBeInTheDocument()
     status.status = "GERANDO_ORACAO"
     await act(() => vi.advanceTimersByTimeAsync(5000))
-    expect(await screen.findByText("Seu clamor foi recebido")).toBeInTheDocument()
+    expect(await screen.findByRole("heading", { name: "Seu clamor foi recebido." })).toBeInTheDocument()
     expect(screen.queryByText(PIX.copiaECola)).toBeNull()
     expect(chamadas("POST", `/api/pedidos/${ID}/pix`)).toBe(1)
   })
@@ -108,7 +108,9 @@ describe("Confirmacao", () => {
     status = { id: ID, status: "ENVIADA", oracaoGerada: "Senhor, ouve o clamor." }
     abrir()
     expect(await screen.findByText("Senhor, ouve o clamor.")).toBeInTheDocument()
-    expect(screen.getByText("Sua oração já está aí!")).toBeInTheDocument()
+    expect(screen.getByRole("heading", { level: 1, name: "Sua oração" })).toBeInTheDocument()
+    expect(screen.getByText("Oração entregue")).toBeInTheDocument()
+    expect(screen.queryByText(/Sua oração já está aí!/)).toBeNull()
   })
 
   it("erro mostra a mensagem pastoral do servidor", async () => {
@@ -139,7 +141,7 @@ describe("Confirmacao", () => {
     vi.useFakeTimers({ shouldAdvanceTime: true })
     status.status = "GERANDO_ORACAO"
     abrir()
-    expect(await screen.findByText("Seu clamor foi recebido")).toBeInTheDocument()
+    expect(await screen.findByRole("heading", { name: "Seu clamor foi recebido." })).toBeInTheDocument()
     status = { id: ID, status: "ENVIADA", oracaoGerada: "Amém, Senhor." }
     await act(() => vi.advanceTimersByTimeAsync(5000))
     expect(await screen.findByText("Amém, Senhor.")).toBeInTheDocument()
@@ -279,7 +281,7 @@ describe("Confirmacao", () => {
       abrir()
       expect(
         await screen.findByText(
-          "Estamos preparando sua oração. Ela também chega no seu e-mail. Pode fechar esta página, nada se perde.",
+          "Estamos escrevendo sua oração com ajuda de IA, a partir das suas palavras. Ela também chega no seu e-mail. Pode fechar esta página, nada se perde.",
         ),
       ).toBeInTheDocument()
       expect(document.body.textContent).not.toMatch(/Marta|intercessor|mural|quem também clamou/i)
@@ -339,6 +341,52 @@ describe("Confirmacao", () => {
       await screen.findByText("Senhor, ouve o clamor.")
       expect(screen.queryByLabelText("Crie uma senha")).not.toBeInTheDocument()
       expect(screen.queryByText(/link para criar sua senha/)).not.toBeInTheDocument()
+    })
+  })
+  describe("espera e oração no tema noturno", () => {
+    it("a espera chama pelo primeiro nome vindo do estado da rota", async () => {
+      status.status = "GERANDO_ORACAO"
+      abrir(`?pedido_id=${ID}`, { nome: "  Maria Aparecida " })
+      expect(await screen.findByRole("heading", { level: 1, name: "Seu clamor foi recebido, Maria." })).toBeInTheDocument()
+      expect(screen.getByText("Em oração")).toBeInTheDocument()
+      expect(screen.getByText(/ajuda de IA/)).toBeInTheDocument()
+      expect(screen.getByRole("list", { name: "Etapas" })).toBeInTheDocument()
+    })
+
+    it("sem nome no estado usa o primeiro nome da sessão", async () => {
+      usuario = { id: 1, nomeCompleto: "João da Silva" }
+      status.status = "PAGO"
+      abrir()
+      expect(await screen.findByRole("heading", { level: 1, name: "Seu clamor foi recebido, João." })).toBeInTheDocument()
+    })
+
+    it("o versículo depois do Amém fica em bloco próprio, fora do texto da oração", async () => {
+      status = {
+        id: ID,
+        status: "ENVIADA",
+        oracaoGerada: "Senhor, cuida de mim.\nAmém.\n\n“O Senhor é o meu pastor.” Salmos 23:1",
+      }
+      abrir()
+      const versiculo = await screen.findByText("“O Senhor é o meu pastor.” Salmos 23:1")
+      expect(versiculo).toHaveClass("vs")
+      expect(versiculo.closest("[data-imprimir]")).not.toBeNull()
+      expect(screen.getByText(/Senhor, cuida de mim\./).textContent).not.toMatch(/pastor/)
+    })
+
+    it("oração sem Amém: texto inteiro no cartão e nenhum bloco de versículo", async () => {
+      status = { id: ID, status: "ENVIADA", oracaoGerada: "Senhor, cuida de mim.\nSalmos 23:1" }
+      const { container } = abrir()
+      expect(await screen.findByText(/Senhor, cuida de mim\.\s+Salmos 23:1/)).toBeInTheDocument()
+      expect(container.querySelector(".vs")).toBeNull()
+    })
+
+    it("um só botão de WhatsApp e o convite para um novo clamor", async () => {
+      status = { id: ID, status: "ENVIADA", oracaoGerada: "Senhor, ouve o clamor." }
+      abrir()
+      await screen.findByText("Senhor, ouve o clamor.")
+      expect(screen.getAllByRole("link", { name: /whatsapp/i })).toHaveLength(1)
+      expect(screen.getByRole("link", { name: "Fazer um novo clamor" })).toHaveAttribute("href", "/")
+      expect(screen.queryByText("Levar outro clamor")).toBeNull()
     })
   })
 })

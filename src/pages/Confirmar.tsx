@@ -3,12 +3,18 @@ import { Link, useNavigate } from "react-router-dom";
 
 import { StickyNav } from "@/components/clama/StickyNav";
 import { Footer } from "@/components/clama/Footer";
-import { Button } from "@/components/ui/button";
+import { VerseCard } from "@/components/clama/VerseCard";
+import { Button, buttonVariants } from "@/components/ui/button";
 import LoadingSpinner from "@/components/utility/LoadingSpinner";
 import PastoralAlert from "@/components/utility/PastoralAlert";
 import { PastoralApiError } from "@/lib/api";
 import { lerTokenETirarDaUrl } from "@/lib/tokenDaUrl";
 import { confirmarPedidoGratuito } from "@/lib/api/freemium";
+import { cn } from "@/lib/utils";
+
+const pagina = "faixa-noite min-h-screen text-clama-cream";
+const conteudo =
+  "mx-auto flex max-w-[560px] flex-col items-center gap-[18px] px-4 pb-[72px] pt-14 text-center outline-none";
 
 /**
  * Página /confirmar — tela intermediária do double opt-in.
@@ -46,10 +52,10 @@ export default function Confirmar() {
 
   if (!token) {
     return (
-      <div className="min-h-screen bg-white">
+      <div className={pagina}>
         <StickyNav />
-        <main className="max-w-[480px] mx-auto px-6 py-12 text-center">
-          <div className="mb-8">
+        <main id="conteudo" tabIndex={-1} className={conteudo}>
+          <div className="w-full text-left">
             <PastoralAlert variant="error">
               Link de confirmação inválido ou incompleto. Faça um novo
               pedido na{" "}
@@ -59,10 +65,8 @@ export default function Confirmar() {
               .
             </PastoralAlert>
           </div>
-          <Link to="/">
-            <button className="bg-white text-clama-night border-[1.5px] border-clama-night py-[0.85rem] px-8 text-[0.95rem] font-semibold font-sans rounded-full hover:bg-[#f9f5ff] transition-colors">
-              Fazer um novo pedido
-            </button>
+          <Link to="/" className={cn(buttonVariants({ variant: "linha", size: null }))}>
+            Fazer um novo pedido
           </Link>
         </main>
         <Footer />
@@ -71,41 +75,29 @@ export default function Confirmar() {
   }
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className={pagina}>
       <StickyNav />
 
-      <main className="max-w-[480px] mx-auto px-6 py-12 text-center">
-        <div className="w-20 h-20 bg-[#fffbee] border-[3px] border-clama-gold rounded-full flex items-center justify-center mx-auto mb-6">
-          <span className="text-[2rem]" role="img" aria-label="Oração">
-            🙏
-          </span>
-        </div>
-
-        <h1 className="font-serif text-[1.7rem] text-clama-night mb-3">
+      <main id="conteudo" tabIndex={-1} className={conteudo}>
+        <h1 tabIndex={-1} className="font-display text-[clamp(32px,4.5vw,48px)] leading-[1.05] tracking-[-0.015em] outline-none">
           Confirme sua oração
         </h1>
 
-        <p className="font-sans text-[#666] text-[0.95rem] leading-relaxed mb-8">
+        <p className="text-clama-ink-soft">
           Recebemos seu pedido. Para receber sua oração no e-mail, basta
           confirmar abaixo.
         </p>
 
         {erro && (
-          <div className="mb-6">
+          <div className="w-full text-left">
             <PastoralAlert variant="error">{erro}</PastoralAlert>
           </div>
         )}
 
-        <Button
-          variant="gold"
-          size="lg"
-          onClick={handleConfirmar}
-          disabled={submitting}
-          className="w-full h-12 text-[1.05rem] font-bold rounded-full"
-        >
+        <Button variant="ouro" onClick={handleConfirmar} disabled={submitting} className="w-full">
           {submitting ? (
             <>
-              <LoadingSpinner size={20} className="mr-2" />
+              <LoadingSpinner size={20} />
               Confirmando...
             </>
           ) : (
@@ -113,15 +105,11 @@ export default function Confirmar() {
           )}
         </Button>
 
-        <div className="border border-[#e0d8f0] rounded-xl p-5 bg-clama-cream mt-8">
-          <p className="font-serif text-[#444] text-[0.95rem] italic leading-relaxed">
-            "Vinde a mim, todos os que estais cansados e oprimidos, que eu
-            vos aliviarei."
-          </p>
-          <p className="font-sans text-[#8a5cf6] text-[0.78rem] tracking-[1px] uppercase mt-2">
-            Mateus 11:28
-          </p>
-        </div>
+        <VerseCard
+          className="mt-4"
+          verse="Vinde a mim, todos os que estais cansados e oprimidos, que eu vos aliviarei."
+          reference="Mateus 11:28"
+        />
       </main>
 
       <Footer />

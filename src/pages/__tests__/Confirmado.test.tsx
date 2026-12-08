@@ -56,7 +56,7 @@ describe("Confirmado (/confirmado)", () => {
       }),
     ).not.toBeInTheDocument();
 
-    const novoPedidoBtn = screen.getByRole("button", {
+    const novoPedidoBtn = screen.getByRole("link", {
       name: /Fazer um novo pedido/i,
     });
     expect(novoPedidoBtn).toBeInTheDocument();

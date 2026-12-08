@@ -131,7 +131,7 @@ test("criar conta: link de definir senha no e-mail, entrar e o clamor aparece em
   await contribuir(page, "Gratuito")
   await page.getByRole("button", { name: "Enviar meu clamor" }).click()
   await expect(page).toHaveURL(/\/confirmacao\?pedido_id=[0-9a-f-]{36}$/)
-  await expect(page.getByRole("heading", { name: "Sua oração já está aí!" })).toBeVisible({ timeout: 30_000 })
+  await expect(page.getByRole("heading", { name: "Sua oração", exact: true })).toBeVisible({ timeout: 30_000 })
 
   await page.goto("/conta")
   await expect(page.getByText("1 pedido", { exact: true })).toBeVisible()

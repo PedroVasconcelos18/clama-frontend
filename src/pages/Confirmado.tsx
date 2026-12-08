@@ -1,8 +1,30 @@
+import type { ReactNode } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 
 import { StickyNav } from "@/components/clama/StickyNav";
 import { Footer } from "@/components/clama/Footer";
+import { VerseCard } from "@/components/clama/VerseCard";
+import { buttonVariants } from "@/components/ui/button";
 import PastoralAlert from "@/components/utility/PastoralAlert";
+import { cn } from "@/lib/utils";
+
+const titulo = "font-display text-[clamp(32px,4.5vw,48px)] leading-[1.05] tracking-[-0.015em] outline-none";
+
+function Pagina({ children }: { children: ReactNode }) {
+  return (
+    <div className="faixa-noite min-h-screen text-clama-cream">
+      <StickyNav />
+      <main
+        id="conteudo"
+        tabIndex={-1}
+        className="mx-auto flex max-w-[560px] flex-col items-center gap-[18px] px-4 pb-[72px] pt-14 text-center outline-none"
+      >
+        {children}
+      </main>
+      <Footer />
+    </div>
+  );
+}
 
 /**
  * Página /confirmado — sucesso pós-confirmação do double opt-in.
@@ -18,88 +40,58 @@ export default function Confirmado() {
 
   if (!pedidoId && email) {
     return (
-      <div className="min-h-screen bg-white">
-        <StickyNav />
-        <main className="max-w-[480px] mx-auto px-6 py-12 text-center">
-          <h1 className="font-display text-[1.7rem] text-clama-night mb-3">Confira seu e-mail</h1>
-          <p className="font-sans text-[#666] text-[0.95rem] leading-relaxed mb-8">
-            Enviamos um link de confirmação para <strong>{email}</strong>. Ele vale por 24 horas. Se não encontrar,
-            olhe a caixa de spam.
-          </p>
-        </main>
-        <Footer />
-      </div>
+      <Pagina>
+        <h1 tabIndex={-1} className={titulo}>Confira seu e-mail</h1>
+        <p className="text-clama-ink-soft">
+          Enviamos um link de confirmação para <strong className="text-clama-cream">{email}</strong>. Ele vale por 24 horas. Se não
+          encontrar, olhe a caixa de spam.
+        </p>
+      </Pagina>
     );
   }
 
   if (!pedidoId) {
     return (
-      <div className="min-h-screen bg-white">
-        <StickyNav />
-
-        <main className="max-w-[480px] mx-auto px-6 py-12 text-center">
-          <div className="mb-8">
-            <PastoralAlert variant="error">
-              Link inválido ou incompleto. Faça um novo pedido na{" "}
-              <Link to="/" className="underline font-semibold">
-                página inicial
-              </Link>
-              .
-            </PastoralAlert>
-          </div>
-
-          <Link to="/">
-            <button className="bg-white text-clama-night border-[1.5px] border-clama-night py-[0.85rem] px-8 text-[0.95rem] font-semibold font-sans rounded-full hover:bg-[#f9f5ff] transition-colors">
-              Fazer um novo pedido
-            </button>
-          </Link>
-        </main>
-
-        <Footer />
-      </div>
+      <Pagina>
+        <div className="w-full text-left">
+          <PastoralAlert variant="error">
+            Link inválido ou incompleto. Faça um novo pedido na{" "}
+            <Link to="/" className="underline font-semibold">
+              página inicial
+            </Link>
+            .
+          </PastoralAlert>
+        </div>
+        <Link to="/" className={cn(buttonVariants({ variant: "linha", size: null }))}>
+          Fazer um novo pedido
+        </Link>
+      </Pagina>
     );
   }
 
   return (
-    <div className="min-h-screen bg-white">
-      <StickyNav />
-
-      <main className="max-w-[480px] mx-auto px-6 py-12 text-center">
-        <div className="w-20 h-20 bg-[#fffbee] border-[3px] border-clama-gold rounded-full flex items-center justify-center mx-auto mb-6">
-          <span className="text-[2rem]" role="img" aria-label="Oração">
-            🙏
-          </span>
-        </div>
-
-        <h1 className="font-display text-[1.7rem] text-clama-night mb-3">
-          Sua oração está sendo preparada
-        </h1>
-
-        <p className="font-sans text-[#666] text-[0.95rem] leading-relaxed mb-8">
-          Sua oração chega no seu e-mail em instantes. Se for a sua primeira
-          vez, o e-mail leva o link para criar sua senha. Pode fechar esta
-          página, nada se perde.
-        </p>
-
-        <div className="border border-[#e0d8f0] rounded-xl p-5 bg-clama-cream mb-8">
-          <p className="font-serif text-[#444] text-[0.95rem] italic leading-relaxed">
-            "O Espírito do Senhor está sobre mim, porque me ungiu para
-            evangelizar os pobres. Enviou-me para proclamar libertação aos
-            cativos."
-          </p>
-          <p className="font-sans text-[#8a5cf6] text-[0.78rem] tracking-[1px] uppercase mt-2">
-            Lucas 4:18
-          </p>
-        </div>
-
-        <Link to={`/confirmacao?pedido_id=${pedidoId}`}>
-          <button className="bg-clama-gold text-clama-night py-[0.85rem] px-8 text-[0.95rem] font-bold font-sans rounded-full hover:opacity-90 transition-opacity">
-            Acompanhar minha oração
-          </button>
-        </Link>
-      </main>
-
-      <Footer />
-    </div>
+    <Pagina>
+      <div className="arco mb-4" aria-hidden="true">
+        <span className="beam"></span>
+        <span className="floor"></span>
+        <span className="knob">
+          <i></i>
+          <i></i>
+          <i></i>
+        </span>
+      </div>
+      <h1 tabIndex={-1} className={titulo}>Sua oração está sendo preparada</h1>
+      <p className="text-clama-ink-soft">
+        Sua oração chega no seu e-mail em instantes. Se for a sua primeira vez, o e-mail leva o link para criar sua senha.
+        Pode fechar esta página, nada se perde.
+      </p>
+      <VerseCard
+        verse="O Espírito do Senhor está sobre mim, porque me ungiu para evangelizar os pobres. Enviou-me para proclamar libertação aos cativos."
+        reference="Lucas 4:18"
+      />
+      <Link to={`/confirmacao?pedido_id=${pedidoId}`} className={cn(buttonVariants({ variant: "ouro", size: null }))}>
+        Acompanhar minha oração
+      </Link>
+    </Pagina>
   );
 }

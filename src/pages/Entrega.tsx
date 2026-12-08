@@ -193,7 +193,7 @@ function EntregaForm({ rascunho }: { rascunho: Rascunho }) {
         await criarPedidoGratuito(corpo, token) // double opt-in: o link vai por e-mail
       }
       limparRascunho()
-      if (id) navigate(`/confirmacao?pedido_id=${id}`)
+      if (id) navigate(`/confirmacao?pedido_id=${id}`, { state: { nome: dados.nome } }) // a espera chama pelo nome
       else navigate("/confirmado", { state: { email: dados.email } }) // só em memória, nunca na URL
     } catch (err) {
       const e = err as PastoralApiError
