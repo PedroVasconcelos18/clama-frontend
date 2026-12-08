@@ -27,7 +27,7 @@ const NAO_FAZ = [
   ["Não prometemos cura, dinheiro ou milagre.", "Nenhuma oração aqui vem com garantia de resultado."],
   ["Não substituímos tratamento.", "Oração caminha junto com médicos, psicólogos e redes de apoio, nunca no lugar deles."],
   ["Não ligamos contribuição a bênção.", "Quem contribui e quem não pode contribuir recebe a mesma oração."],
-  ["Não fazemos ranking de fé.", "Não há pontuação nem comparação entre pessoas. Sua jornada é só sua, e só você vê."],
+  ["Não fazemos ranking de fé.", "Não há pontuação nem comparação entre pessoas. Sua jornada é só sua, sem placar nem comparação."],
   ["Não escondemos quem escreve.", "A oração é escrita com ajuda de inteligência artificial a partir das suas palavras."],
 ]
 
@@ -46,7 +46,7 @@ const FAQ = [
   ],
   [
     "Meu clamor fica público?",
-    "Não. O que você escreve só aparece para você, na sua jornada. O Clama não publica seu clamor, nem a instituição que você escolhe apoiar o recebe.",
+    "Não. Seu clamor não é publicado em lugar nenhum. Ele aparece para você na sua jornada; só a equipe do Clama e a IA que ajuda a escrever sua oração o veem, para cuidar do seu pedido.",
   ],
   [
     "Vou receber muitas mensagens?",
