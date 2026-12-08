@@ -139,7 +139,7 @@ test("a instituição com meta mostra a barra na home e na entrega", async ({ br
   // na entrega, o mesmo cartão vira a escolha da instituição, com o percentual que vem de /api/metas
   await clamar(page, "Pelas famílias do bairro.")
   await page.getByRole("radiogroup", { name: "Escolha sua contribuição" }).getByRole("radio", { name: "R$ 12" }).click()
-  await expect(page.getByText(/^\d+% da sua contribuição vai para a instituição/)).toBeVisible()
+  await expect(page.getByText(/^\d+% da sua contribuição \(R\$\s?[\d.,]+\) vai para a instituição/)).toBeVisible()
   const escolha = page.getByRole("radiogroup", { name: "Instituição parceira" }).getByRole("radio", { name: /Casa com Meta/ })
   await expect(escolha.getByRole("progressbar")).toBeVisible()
   await fechar()
