@@ -16,6 +16,23 @@ export default {
         "clama-cream": "#fdf8f0",
         "clama-cream-warm": "#f5ecd9",
         "clama-accent": "#8a5cf6",
+        // Paleta completa do protótipo v2 (:root)
+        "clama-plum": "#3a2152",
+        "clama-gold-pale": "#f5d77a",
+        "clama-gold-deep": "#8a6210",
+        "clama-cream-gold": "#f1dca6",
+        "clama-lilac": "#8a5cf6",
+        "clama-lilac-pale": "#d6cbfe",
+        "clama-ok": "#8af0c8",
+        "clama-warn": "#f6a5a5",
+        "clama-line": "rgba(240,192,64,.2)",
+        "clama-line-strong": "rgba(240,192,64,.42)",
+        "clama-line-cream": "#e8dfcb",
+        "clama-ink-soft": "rgba(253,248,240,.82)",
+        "clama-ink-mute": "rgba(253,248,240,.66)",
+        "clama-on-cream": "#1a0a2e",
+        "clama-on-cream-soft": "#3d3049",
+        "clama-on-cream-mute": "#5c5066",
         // Blog tokens — alinhados à paleta dark (night/gold/cream) do MVP.
         // Mantidos como aliases pra evitar tocar cada componente.
         "clama-blog-gold-deep": "#f0c040", // = clama-gold
@@ -66,10 +83,12 @@ export default {
         "clama-card": "16px",
       },
       fontFamily: {
-        display: ["\"DM Serif Display\"", "Georgia", "serif"],
-        verse: ["\"Cormorant Garamond\"", "Georgia", "serif"],
-        serif: ["Georgia", '"Times New Roman"', "serif"],
-        sans: ["-apple-system", '"Helvetica Neue"', "Arial", "sans-serif"],
+        // Fontes do protótipo v2 (--display, --verse, --sans). `serif` é alias
+        // de `display`: telas antigas com font-serif deixam de usar Georgia.
+        display: ['"DM Serif Display"', "Georgia", '"Times New Roman"', "serif"],
+        verse: ['"Cormorant Garamond"', "Georgia", '"Times New Roman"', "serif"],
+        serif: ['"DM Serif Display"', "Georgia", '"Times New Roman"', "serif"],
+        sans: ["-apple-system", "BlinkMacSystemFont", '"Segoe UI"', '"Helvetica Neue"', "Arial", "sans-serif"],
       },
       keyframes: {
         "fade-in-comment": {

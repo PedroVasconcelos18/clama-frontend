@@ -1,5 +1,5 @@
-import { lazy, Suspense } from "react"
-import { Routes, Route, Navigate } from "react-router-dom"
+import { lazy, Suspense, useEffect, useRef } from "react"
+import { Routes, Route, Navigate, useLocation } from "react-router-dom"
 import { Toaster } from "@/components/ui/sonner"
 import { ProtectedRoute } from "@/components/admin/ProtectedRoute"
 import Landing from "@/pages/Landing"
@@ -43,9 +43,31 @@ function LazyAdmin({ children }: { children: React.ReactNode }) {
   return <Suspense fallback={null}>{children}</Suspense>
 }
 
+/** A cada troca de rota, leva o foco (e o leitor de tela) ao primeiro h1. */
+export function FocoNoTitulo() {
+  const { pathname } = useLocation()
+  const anterior = useRef(pathname)
+  useEffect(() => {
+    if (anterior.current === pathname) return
+    anterior.current = pathname
+    const h1 = document.querySelector("h1")
+    if (!h1) return
+    if (!h1.hasAttribute("tabindex")) h1.tabIndex = -1
+    h1.focus()
+  }, [pathname])
+  return null
+}
+
 export default function App() {
   return (
     <>
+      <a
+        href="#conteudo"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-clama-gold focus:px-5 focus:py-3 focus:font-semibold focus:text-clama-night"
+      >
+        Pular para o conteúdo
+      </a>
+      <FocoNoTitulo />
       <Routes>
         {/* Public routes */}
         <Route path="/" element={<Landing />} />
