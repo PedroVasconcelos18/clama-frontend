@@ -85,7 +85,10 @@ describe("StickyNav", () => {
       logout: vi.fn(),
     } as never);
     renderNav();
-    expect(screen.getByRole("link", { name: /sua jornada/i })).toHaveTextContent("M");
+    const jornada = screen.getByRole("link", { name: "Sua jornada" });
+    expect(jornada).toHaveTextContent("M");
+    // sem CSS o jsdom não esconde nada: garante que o rótulo nunca usa display:none
+    expect(jornada.querySelector(".hidden")).toBeNull();
     expect(screen.queryByRole("link", { name: "Entrar" })).toBeNull();
   });
 

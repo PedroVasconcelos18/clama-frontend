@@ -96,7 +96,7 @@ export function StickyNav({ onCtaClick, showCta = true, onAfterLogout }: StickyN
                   >
                     {inicial}
                   </span>
-                  <span className="hidden sm:inline">Sua jornada</span>
+                  <span className="sr-only sm:not-sr-only">Sua jornada</span>
                 </Link>
                 <button
                   type="button"
