@@ -389,6 +389,16 @@ describe("Entrega", () => {
     expect(screen.getByText(/Com a sua parte:/)).toHaveTextContent(/\+R\$\s5,00 para Casa Alfa/)
   })
 
+  it("a parte arredonda para baixo, como o repasse da API (Livre R$ 30,03 a 20% → R$ 6,00)", async () => {
+    mockar({ metas: { ...METAS, percentual: 20 } })
+    renderEntrega()
+    await escolher(/livre/i)
+    await userEvent.type(screen.getByLabelText(/valor da contribuição/i), "30,03")
+    expect(await screen.findByText(/20% da sua contribuição \(R\$\s6,00\)/)).toBeInTheDocument()
+    await userEvent.click(screen.getByRole("radio", { name: /Casa Alfa/ }))
+    expect(screen.getByText(/Com a sua parte:/)).toHaveTextContent(/\+R\$\s6,00 para Casa Alfa/)
+  })
+
   it("instituição sem meta: só nome e causa, sem barra; gratuito não mostra a parte", async () => {
     mockar({ metas: { ...METAS, percentual: 20 } })
     renderEntrega()

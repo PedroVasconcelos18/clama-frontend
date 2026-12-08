@@ -144,7 +144,8 @@ function EntregaForm({ rascunho }: { rascunho: Rascunho }) {
   const pago = oferta.valorCentavos !== 0
   const tema = TEMAS.find((t) => t.id === rascunho.tema)
   const percentual = metas?.percentual
-  const parte = pago && percentual != null ? Math.round((valor * percentual) / 100) : 0
+  // Mesma conta do repasse na API (Repasses: floorDiv(valor * percentual, 100)).
+  const parte = pago && percentual != null ? Math.floor((valor * percentual) / 100) : 0
   const inst = instituicoes.find((i) => i.id === instId) ?? null
   const mostrarCvv = rascunho.risco !== false
 
