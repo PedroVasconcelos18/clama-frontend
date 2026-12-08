@@ -10,6 +10,7 @@ import { PastoralAlert } from "@/components/utility/PastoralAlert"
 import { ComentariosDoBlog } from "@/components/clama/ComentariosDoBlog"
 import { StickyNav } from "@/components/clama/StickyNav"
 import { Footer } from "@/components/clama/Footer"
+import { buildWhatsAppShareUrl } from "@/components/clama/WhatsAppShareButton"
 import { buttonVariants } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { separarVersiculo } from "@/lib/oracao"
@@ -21,7 +22,8 @@ import { TEMAS } from "@/lib/temas"
  * "Sua jornada" (v2) no visual do protótipo (`V.jornada`): faixa creme, "Meus clamores"
  * com o texto do clamor (some com a purga de 30 dias) e a oração entregue.
  * Deslogado vê a prévia (`jornadaPreview()`) em vez de ser redirecionado.
- * Sem caminhos, marcos, mural nem WhatsApp (decisão 5).
+ * Sem caminhos, marcos nem mural (decisão 5); WhatsApp não é canal de entrega,
+ * mas o link de compartilhar a oração fica.
  */
 const eyebrow = "text-[11.5px] font-semibold uppercase tracking-[.3em] text-clama-gold-deep"
 const titulo = "font-display text-[clamp(44px,6vw,76px)] leading-[1.02] tracking-[-0.015em] outline-none"
@@ -390,19 +392,32 @@ function PedidoCard({
 function OracaoExpandida({ texto, primeiroNome }: { texto: string; primeiroNome: string }) {
   const { oracao, versiculo } = separarVersiculo(texto)
   return (
-    <div className="cartao-oracao w-full bg-clama-night">
-      <p className="text-[11.5px] font-semibold uppercase tracking-[.3em] text-clama-gold">
-        Sua oração, {primeiroNome}
-      </p>
-      <div className="txt">
-        {oracao.split(/\n\s*\n/).map((p, i) => (
-          <p key={i} className="whitespace-pre-line">
-            {p}
-          </p>
-        ))}
+    <>
+      <div className="cartao-oracao w-full bg-clama-night">
+        <p className="text-[11.5px] font-semibold uppercase tracking-[.3em] text-clama-gold">
+          Sua oração, {primeiroNome}
+        </p>
+        <div className="txt">
+          {oracao.split(/\n\s*\n/).map((p, i) => (
+            <p key={i} className="whitespace-pre-line">
+              {p}
+            </p>
+          ))}
+        </div>
+        {versiculo && <p className="vs whitespace-pre-line">{versiculo}</p>}
+        <p className="mt-6 text-[12.5px] text-clama-ink-mute">Escrita com ajuda de IA a partir das suas palavras.</p>
       </div>
-      {versiculo && <p className="vs whitespace-pre-line">{versiculo}</p>}
-      <p className="mt-6 text-[12.5px] text-clama-ink-mute">Escrita com ajuda de IA a partir das suas palavras.</p>
-    </div>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-clama-on-cream-mute">
+        <span>Entregue por e-mail</span>
+        <a
+          href={buildWhatsAppShareUrl(texto)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex min-h-[44px] items-center px-1.5 font-medium text-clama-on-cream-soft underline decoration-clama-night/25 underline-offset-[5px]"
+        >
+          Compartilhar
+        </a>
+      </div>
+    </>
   )
 }

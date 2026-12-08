@@ -101,6 +101,8 @@ describe("MinhaConta — histórico", () => {
     expect(await screen.findByText("Luto")).toBeInTheDocument()
     await userEvent.click(screen.getByRole("button", { name: /Ver oração/ }))
     expect(screen.getByText("Senhor, ouve.")).toBeInTheDocument()
+    expect(screen.getByText("Entregue por e-mail")).toBeInTheDocument()
+    expect(screen.getByRole("link", { name: "Compartilhar" }).getAttribute("href")).toMatch(/^https:\/\/(wa\.me|api\.whatsapp\.com)/)
   })
 
   it("não há aba Novo pedido: há um link Fazer um clamor para /", async () => {
