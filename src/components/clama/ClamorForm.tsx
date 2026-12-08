@@ -5,6 +5,8 @@ import { TEMAS, GUIA_PADRAO } from "@/lib/temas"
 import { triar } from "@/lib/api/triagem"
 import { lerRascunho, salvarRascunho } from "@/lib/rascunho"
 import { cn } from "@/lib/utils"
+import { Etapas } from "@/components/clama/Etapas"
+import { Button } from "@/components/ui/button"
 
 const MINIMO = 3
 const MSG_CONSENT = "Para enviar seu pedido, é preciso concordar com a política de privacidade."
@@ -41,9 +43,13 @@ export function ClamorForm() {
       id="fazer-pedido"
       onSubmit={continuar}
       noValidate
-      className="scroll-mt-20 flex flex-col gap-4 rounded-[24px] border border-clama-gold/25 bg-clama-night-soft p-6 md:p-8"
+      className="scroll-mt-20 flex min-w-0 flex-col gap-4 rounded-[24px] border border-clama-line bg-clama-night-deep/[.78] px-[22px] pb-[22px] pt-[26px] text-clama-cream md:px-[30px] md:pb-7 md:pt-8"
     >
-      <label htmlFor="clamor" className="font-display text-2xl md:text-3xl text-clama-cream">
+      {/* .etapas é feito para fundo creme; no cartão noturno, as cores do tema escuro. */}
+      <div className="[&_.etapas]:mb-0 [&_li]:text-clama-ink-mute [&_li]:before:bg-clama-cream/15 [&_li[aria-current]]:text-clama-cream [&_li[aria-current]]:before:bg-clama-gold">
+        <Etapas atual={1} />
+      </div>
+      <label htmlFor="clamor" className="font-display text-[clamp(23px,2.4vw,28px)] leading-[1.15]">
         O que pesa no seu coração hoje?
       </label>
       <div role="group" aria-label="Escolha um tema, se quiser" className="flex flex-wrap gap-2">
@@ -54,17 +60,17 @@ export function ClamorForm() {
             aria-pressed={tema === t.id}
             onClick={() => setTema(tema === t.id ? null : t.id)}
             className={cn(
-              "min-h-10 rounded-full border px-4 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-clama-gold",
+              "min-h-11 rounded-full border-[1.5px] px-4 text-[14.5px] font-medium transition-colors duration-[170ms] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-clama-gold",
               tema === t.id
                 ? "border-clama-gold bg-clama-gold text-clama-night"
-                : "border-clama-gold/30 text-clama-cream hover:border-clama-gold",
+                : "border-clama-gold/[.32] text-clama-cream hover:border-clama-gold",
             )}
           >
             {t.rotulo}
           </button>
         ))}
       </div>
-      <p id="guia" className="font-verse italic text-lg text-clama-cream/80">
+      <p id="guia" className="min-h-[52px] font-verse text-[18.5px] italic leading-[1.38] text-clama-gold-pale">
         {guia}
       </p>
       <textarea
@@ -76,10 +82,10 @@ export function ClamorForm() {
         aria-describedby={erro ? "guia erro-texto" : "guia"}
         aria-invalid={erro}
         placeholder="Escreva com suas palavras. Não precisa ser bonito, precisa ser seu."
-        className="w-full resize-y rounded-[14px] border border-clama-gold/30 bg-clama-night p-3 font-sans text-base text-clama-cream placeholder:text-clama-cream/40 outline-none focus:border-clama-gold"
+        className="min-h-[170px] w-full resize-y rounded-[14px] border-[1.5px] border-clama-gold/[.28] bg-clama-night p-4 font-sans text-base leading-[1.6] text-clama-cream outline-none placeholder:text-clama-cream/[.48] focus:border-clama-gold"
       />
       {erro && (
-        <p id="erro-texto" role="alert" className="flex items-start gap-2 text-sm text-red-300">
+        <p id="erro-texto" role="alert" className="flex items-start gap-2 text-sm text-clama-warn">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <span>{MSG_CURTA}</span>
         </p>
@@ -94,7 +100,7 @@ export function ClamorForm() {
             aria-describedby={erroConsent ? "erro-consent" : undefined}
             className="mt-1 h-4 w-4 accent-clama-gold"
           />
-          <label htmlFor="consent" className="cursor-pointer text-sm leading-relaxed text-clama-cream/75">
+          <label htmlFor="consent" className="cursor-pointer text-sm leading-relaxed text-clama-ink-soft">
             Li e concordo com a{" "}
             <Link to="/privacidade" target="_blank" className="underline">Política de Privacidade</Link>. Meu texto é usado
             para preparar minha oração e, com ajuda de IA, para identificar sinais de risco e, se for o caso, mostrar o
@@ -102,17 +108,16 @@ export function ClamorForm() {
           </label>
         </div>
         {erroConsent && (
-          <p id="erro-consent" role="alert" className="mt-2 text-sm text-red-300">{MSG_CONSENT}</p>
+          <p id="erro-consent" role="alert" className="mt-2 flex items-start gap-2 text-sm text-clama-warn">
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{MSG_CONSENT}</span>
+          </p>
         )}
       </div>
-      <button
-        type="submit"
-        disabled={enviando}
-        className="min-h-12 rounded-full bg-clama-gold px-6 font-sans text-base font-bold text-clama-night hover:bg-[#e8b530] disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-clama-cream"
-      >
+      <Button type="submit" variant="ouro" seta={!enviando} disabled={enviando} className="w-full">
         {enviando ? "Um instante..." : "Continuar"}
-      </button>
-      <p className="text-center text-sm text-clama-cream/60">
+      </Button>
+      <p className="text-center text-[13px] text-clama-ink-mute">
         Leva um minuto. Para fazer um clamor, você não precisa de conta.
       </p>
     </form>

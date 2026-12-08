@@ -74,6 +74,11 @@ describe("Landing", () => {
     expect(link).toHaveAttribute("target", "_blank")
   })
 
+  it("o clamor é a etapa 1", () => {
+    renderLanding()
+    expect(within(screen.getByRole("list", { name: "Etapas" })).getByText("Clamor")).toHaveAttribute("aria-current", "step")
+  })
+
   it("clicar num tema mostra o guia dele", async () => {
     renderLanding()
     const luto = TEMAS.find((t) => t.id === "luto")!

@@ -97,7 +97,9 @@ test("doação anônima: tema, texto, R$ 25 para a instituição, Pix pago e a o
   await expect(page.getByRole("note", { name: "Apoio em crise" })).toHaveCount(0)
   await expect(page.getByText("Pela saúde da minha mãe, que vai operar.")).toBeVisible()
   await identificar(page, DOADORA)
-  await expect(page.getByRole("radio", { name: "Gratuito" })).toHaveAttribute("aria-checked", "true")
+  await expect(
+    page.getByRole("radiogroup", { name: "Escolha sua contribuição" }).getByRole("radio", { name: "R$ 25" }),
+  ).toHaveAttribute("aria-checked", "true") // R$ 25 já vem marcado
   await contribuir(page, "R$ 25", INSTITUICAO)
   await page.getByRole("button", { name: "Contribuir com R$ 25,00 e enviar" }).click()
 

@@ -28,7 +28,7 @@ export async function clamar(page: Page, texto: string, tema?: string) {
  */
 export async function identificar(page: Page, p: { nome?: string; email?: string; cpf: string }) {
   await page.waitForTimeout(1600)
-  if (p.nome) await page.getByLabel("Nome completo").fill(p.nome)
+  if (p.nome) await page.getByLabel("Como podemos te chamar?").fill(p.nome)
   if (p.email) await page.getByLabel("E-mail").fill(p.email)
   await page.getByLabel("CPF ou CNPJ").fill(p.cpf)
 }

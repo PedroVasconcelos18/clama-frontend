@@ -9,6 +9,8 @@ import { mockApiFetch, usuarioFixture } from "@/test/sessao"
 import { SessaoProvider } from "@/contexts/SessaoContext"
 import { PastoralApiError } from "@/lib/api"
 import { salvarRascunho, limparRascunho, lerRascunho } from "@/lib/rascunho"
+import { OFERTAS, ofertaInicial } from "@/lib/ofertas"
+import { toast } from "sonner"
 
 vi.mock("@/lib/captcha/turnstile", async () => {
   const { forwardRef, useEffect, useImperativeHandle } = await import("react")
@@ -81,8 +83,8 @@ function mockar(opts: { usuario?: object; erro?: PastoralApiError; metas?: unkno
 }
 
 async function preencher() {
-  await userEvent.clear(screen.getByLabelText(/nome/i))
-  await userEvent.type(screen.getByLabelText(/nome/i), "Maria Silva")
+  await userEvent.clear(screen.getByLabelText(/como podemos te chamar/i))
+  await userEvent.type(screen.getByLabelText(/como podemos te chamar/i), "Maria Silva")
   await userEvent.clear(screen.getByLabelText(/e-mail/i))
   await userEvent.type(screen.getByLabelText(/e-mail/i), "maria@example.com")
   await userEvent.type(screen.getByLabelText(/cpf/i), CPF)
@@ -120,7 +122,7 @@ describe("Entrega", () => {
     salvarRascunho({ tema: null, texto: "texto", risco, consentAceito: true })
     mockar()
     renderEntrega()
-    await screen.findByLabelText(/nome/i)
+    await screen.findByLabelText(/como podemos te chamar/i)
     const aviso = screen.queryByRole("note", { name: /apoio em crise/i })
     if (visivel) {
       expect(aviso).toBeInTheDocument()
@@ -134,9 +136,9 @@ describe("Entrega", () => {
   it("ofertaPagaExigeInstituicao", async () => {
     const posts = mockar()
     renderEntrega()
-    await screen.findByLabelText(/nome/i)
+    await screen.findByLabelText(/como podemos te chamar/i)
     await preencher()
-    await escolher(/R\$\s?25/)
+    await escolher(/R\$\s?25(?!\d)/)
     await enviar()
     expect(await screen.findByText(/escolha a instituição/i)).toBeInTheDocument()
     expect(posts).toHaveLength(0)
@@ -145,7 +147,7 @@ describe("Entrega", () => {
   it("instituicaoSemMetaNaoMostraBarra", async () => {
     mockar()
     renderEntrega()
-    await escolher(/R\$\s?25/)
+    await escolher(/R\$\s?25(?!\d)/)
     expect(await screen.findByText("Casa Alfa")).toBeInTheDocument()
     const barras = screen.getAllByRole("progressbar")
     expect(barras).toHaveLength(1)
@@ -155,22 +157,23 @@ describe("Entrega", () => {
   it("a barra passa de 100 e trava em 100", async () => {
     mockar({ metas: { ...METAS, instituicoes: [{ instituicaoId: 7, arrecadadoCentavos: 250000 }] } })
     renderEntrega()
-    await escolher(/R\$\s?25/)
+    await escolher(/R\$\s?25(?!\d)/)
     expect(await screen.findByRole("progressbar")).toHaveAttribute("aria-valuenow", "100")
   })
 
   it("usa o percentual de /api/metas no texto", async () => {
     mockar()
     renderEntrega()
-    await escolher(/R\$\s?25/)
+    await escolher(/R\$\s?25(?!\d)/)
     expect(await screen.findByText(/50% da sua contribuição/)).toBeInTheDocument()
   })
 
   it("anônimo gratuito: /api/freemium/pedidos e vai para /confirmado", async () => {
     const posts = mockar()
     renderEntrega()
-    await screen.findByLabelText(/nome/i)
+    await screen.findByLabelText(/como podemos te chamar/i)
     await preencher()
+    await escolher(/gratuito/i)
     await waitFor(() => expect(screen.getByRole("button", { name: /enviar/i })).toBeEnabled())
     await enviar()
     await waitFor(() => expect(screen.getByTestId("local")).toHaveTextContent("/confirmado"))
@@ -189,14 +192,16 @@ describe("Entrega", () => {
   })
 
   it("anônimo pago: /api/doacoes com valor e instituição, vai para /confirmacao", async () => {
+    const aviso = vi.spyOn(toast, "success")
     const posts = mockar()
     renderEntrega()
-    await screen.findByLabelText(/nome/i)
+    await screen.findByLabelText(/como podemos te chamar/i)
     await preencher()
-    await escolher(/R\$\s?25/)
+    await escolher(/R\$\s?25(?!\d)/)
     await userEvent.click(await screen.findByRole("radio", { name: /Casa Alfa/ }))
     await enviar()
     await waitFor(() => expect(screen.getByTestId("local")).toHaveTextContent("/confirmacao?pedido_id=ped-1"))
+    expect(aviso).toHaveBeenCalledWith(expect.stringMatching(/^Contribuição registrada\..*R\$\s12,50 vai para Casa Alfa/), expect.anything())
     expect(posts[0]!.path).toBe("/api/doacoes")
     expect(posts[0]!.corpo).toMatchObject({
       tema: "luto",
@@ -213,9 +218,10 @@ describe("Entrega", () => {
   it("logado gratuito: /api/pedidos/gratuito, com nome e e-mail da sessão", async () => {
     const posts = mockar({ usuario: usuarioFixture })
     renderEntrega()
-    await waitFor(() => expect(screen.getByLabelText(/nome/i)).toHaveValue("Pedro"))
+    await waitFor(() => expect(screen.getByLabelText(/como podemos te chamar/i)).toHaveValue("Pedro"))
     expect(screen.getByLabelText(/e-mail/i)).toHaveValue("fiel@example.com")
     await userEvent.type(screen.getByLabelText(/cpf/i), CPF)
+    await escolher(/gratuito/i)
     await enviar()
     await waitFor(() => expect(screen.getByTestId("local")).toHaveTextContent("/confirmacao?pedido_id=ped-1"))
     expect(posts[0]!.path).toBe("/api/pedidos/gratuito")
@@ -227,7 +233,7 @@ describe("Entrega", () => {
   it("logado pago: /api/pedidos com valor livre e instituição", async () => {
     const posts = mockar({ usuario: usuarioFixture })
     renderEntrega()
-    await waitFor(() => expect(screen.getByLabelText(/nome/i)).toHaveValue("Pedro"))
+    await waitFor(() => expect(screen.getByLabelText(/como podemos te chamar/i)).toHaveValue("Pedro"))
     await userEvent.type(screen.getByLabelText(/cpf/i), CPF)
     await escolher(/livre/i)
     await userEvent.type(screen.getByLabelText(/valor da contribuição/i), "12,50")
@@ -242,7 +248,7 @@ describe("Entrega", () => {
   it.each(["0,50", "-100"])("valor livre %s (abaixo de R$ 1 ou negativo) não envia", async (digitado) => {
     const posts = mockar()
     renderEntrega()
-    await screen.findByLabelText(/nome/i)
+    await screen.findByLabelText(/como podemos te chamar/i)
     await preencher()
     await escolher(/livre/i)
     await userEvent.type(screen.getByLabelText(/valor da contribuição/i), digitado)
@@ -258,8 +264,9 @@ describe("Entrega", () => {
       erro: new PastoralApiError("Erro", "gratuito_diario", "Hoje já recebemos o seu clamor. Volte amanhã.", 429),
     })
     renderEntrega()
-    await waitFor(() => expect(screen.getByLabelText(/nome/i)).toHaveValue("Pedro"))
+    await waitFor(() => expect(screen.getByLabelText(/como podemos te chamar/i)).toHaveValue("Pedro"))
     await userEvent.type(screen.getByLabelText(/cpf/i), CPF)
+    await escolher(/gratuito/i)
     await enviar()
     expect(await screen.findByText("Hoje já recebemos o seu clamor. Volte amanhã.")).toBeInTheDocument()
     expect(lerRascunho()).not.toBeNull()
@@ -268,8 +275,9 @@ describe("Entrega", () => {
   it("conta_existente leva ao /login", async () => {
     mockar({ erro: new PastoralApiError("Erro", "conta_existente", "Você já tem conta.", 409) })
     renderEntrega()
-    await screen.findByLabelText(/nome/i)
+    await screen.findByLabelText(/como podemos te chamar/i)
     await preencher()
+    await escolher(/gratuito/i)
     await waitFor(() => expect(screen.getByRole("button", { name: /enviar/i })).toBeEnabled())
     await enviar()
     await waitFor(() => expect(screen.getByTestId("local")).toHaveTextContent("/login"))
@@ -280,9 +288,9 @@ describe("Entrega", () => {
       erro: new PastoralApiError("Erro", "dados_invalidos", "Confira os dados.", 400, {}, { instituicao: "Escolha uma instituição." }),
     })
     renderEntrega()
-    await screen.findByLabelText(/nome/i)
+    await screen.findByLabelText(/como podemos te chamar/i)
     await preencher()
-    await escolher(/R\$\s?25/)
+    await escolher(/R\$\s?25(?!\d)/)
     await userEvent.click(await screen.findByRole("radio", { name: /Casa Alfa/ }))
     await enviar()
     expect(await screen.findByText("Escolha uma instituição.")).toBeInTheDocument()
@@ -291,7 +299,7 @@ describe("Entrega", () => {
   it("não tem checkbox de consentimento (o aceite veio do clamor)", async () => {
     mockar()
     renderEntrega()
-    await screen.findByLabelText(/nome/i)
+    await screen.findByLabelText(/como podemos te chamar/i)
     expect(screen.queryByRole("checkbox")).toBeNull()
   })
 
@@ -313,9 +321,9 @@ describe("Entrega", () => {
   it("pago idêntico em até 24h reusa o pedido: um POST só", async () => {
     const posts = mockar()
     const { unmount } = renderEntrega()
-    await screen.findByLabelText(/nome/i)
+    await screen.findByLabelText(/como podemos te chamar/i)
     await preencher()
-    await escolher(/R\$\s?25/)
+    await escolher(/R\$\s?25(?!\d)/)
     await userEvent.click(await screen.findByRole("radio", { name: /Casa Alfa/ }))
     await enviar()
     await waitFor(() => expect(screen.getByTestId("local")).toHaveTextContent("/confirmacao?pedido_id=ped-1"))
@@ -323,9 +331,9 @@ describe("Entrega", () => {
 
     salvarRascunho({ tema: "luto", texto: "Perdi minha mãe", risco: false, consentAceito: true })
     renderEntrega()
-    await screen.findByLabelText(/nome/i)
+    await screen.findByLabelText(/como podemos te chamar/i)
     await preencher()
-    await escolher(/R\$\s?25/)
+    await escolher(/R\$\s?25(?!\d)/)
     await userEvent.click(await screen.findByRole("radio", { name: /Casa Alfa/ }))
     await enviar()
     await waitFor(() => expect(screen.getByTestId("local")).toHaveTextContent("/confirmacao?pedido_id=ped-1"))
@@ -335,21 +343,68 @@ describe("Entrega", () => {
   it("pedido já pago não é reusado: cria outro", async () => {
     const posts = mockar({ statusDoPedido: "PAGO" })
     const { unmount } = renderEntrega()
-    await screen.findByLabelText(/nome/i)
+    await screen.findByLabelText(/como podemos te chamar/i)
     await preencher()
-    await escolher(/R\$\s?25/)
+    await escolher(/R\$\s?25(?!\d)/)
     await userEvent.click(await screen.findByRole("radio", { name: /Casa Alfa/ }))
     await enviar()
     await waitFor(() => expect(screen.getByTestId("local")).toHaveTextContent("ped-1"))
     unmount()
     salvarRascunho({ tema: "luto", texto: "Perdi minha mãe", risco: false, consentAceito: true })
     renderEntrega()
-    await screen.findByLabelText(/nome/i)
+    await screen.findByLabelText(/como podemos te chamar/i)
     await preencher()
-    await escolher(/R\$\s?25/)
+    await escolher(/R\$\s?25(?!\d)/)
     await userEvent.click(await screen.findByRole("radio", { name: /Casa Alfa/ }))
     await enviar()
     await waitFor(() => expect(posts).toHaveLength(2))
+  })
+
+  it("abre com R$ 25 marcado", async () => {
+    mockar()
+    renderEntrega()
+    expect(await screen.findByRole("radio", { name: /R\$\s?25(?!\d)/ })).toHaveAttribute("aria-checked", "true")
+    expect(screen.getByRole("radio", { name: /gratuito/i })).toHaveAttribute("aria-checked", "false")
+  })
+
+  it("nome: 'Como podemos te chamar?' com a dica do primeiro nome", async () => {
+    mockar()
+    renderEntrega()
+    const nome = await screen.findByLabelText("Como podemos te chamar?")
+    expect(nome).toHaveAccessibleDescription(/Seu primeiro nome basta/)
+  })
+
+  it("selo 'Sugerido', nunca 'Mais escolhido'", async () => {
+    mockar()
+    renderEntrega()
+    expect(await screen.findByText("Sugerido")).toBeInTheDocument()
+    expect(screen.queryByText(/mais escolhido/i)).toBeNull()
+  })
+
+  it("com R$ 25 e 20%: 'Com a sua parte: +R$ 5,00' e o valor no texto do percentual", async () => {
+    mockar({ metas: { ...METAS, percentual: 20 } })
+    renderEntrega()
+    expect(await screen.findByText(/20% da sua contribuição \(R\$\s5,00\)/)).toBeInTheDocument()
+    await userEvent.click(await screen.findByRole("radio", { name: /Casa Alfa/ }))
+    expect(screen.getByText(/Com a sua parte:/)).toHaveTextContent(/\+R\$\s5,00 para Casa Alfa/)
+  })
+
+  it("instituição sem meta: só nome e causa, sem barra; gratuito não mostra a parte", async () => {
+    mockar({ metas: { ...METAS, percentual: 20 } })
+    renderEntrega()
+    await userEvent.click(await screen.findByRole("radio", { name: /Sem Meta/ }))
+    expect(screen.getAllByRole("progressbar")).toHaveLength(1) // só a da Casa Alfa, no seletor
+    expect(screen.getByText(/Com a sua parte:/)).toHaveTextContent(/\+R\$\s5,00 para Sem Meta/)
+    await escolher(/gratuito/i)
+    expect(screen.queryByText(/Com a sua parte/)).toBeNull()
+  })
+})
+
+describe("ofertaInicial", () => {
+  it("R$ 25 quando existe; senão a primeira paga", () => {
+    expect(ofertaInicial(OFERTAS).valorCentavos).toBe(2500)
+    expect(ofertaInicial(OFERTAS.filter((o) => o.valorCentavos !== 2500)).valorCentavos).toBe(1200)
+    expect(ofertaInicial([{ id: "g", rotulo: "Gratuito", descricao: "", valorCentavos: 0 }, { id: "x", rotulo: "R$ 7", descricao: "", valorCentavos: 700 }]).id).toBe("x")
   })
 })
 

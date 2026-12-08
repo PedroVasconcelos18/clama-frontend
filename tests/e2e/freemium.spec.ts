@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs"
 import { test, expect, type Page } from "@playwright/test"
-import { clamar, identificar } from "./suporte/clamor"
+import { clamar, contribuir, identificar } from "./suporte/clamor"
 
 /**
  * Freemium (oração gratuita sem conta) contra o backend REAL, com a Claude simulada por WireMock; e-mail só no log da API.
@@ -36,11 +36,11 @@ function linkNosEmails(destino: string, caminho: string): string | null {
   return null
 }
 
-/** Home → clamor → entrega anônima, oferta Gratuito (o padrão), formulário sem idade, sexo nem telefone. */
+/** Home → clamor → entrega anônima, oferta Gratuito, formulário sem idade, sexo nem telefone. */
 async function pedirGratis(page: Page, pessoa: { nome: string; email: string }) {
   await clamar(page, "Pela minha família, que anda distante.", "Família")
   await identificar(page, { ...pessoa, cpf: PESSOA.cpf })
-  await expect(page.getByRole("radio", { name: "Gratuito" })).toHaveAttribute("aria-checked", "true")
+  await contribuir(page, "Gratuito") // R$ 25 vem marcado; o gratuito é escolhido
   await expect(page.locator('[name="telefone"], [name="idade"], [name="sexo"]')).toHaveCount(0)
   const resposta = page.waitForResponse((r) => r.url().endsWith("/api/freemium/pedidos") && r.request().method() === "POST")
   await page.getByRole("button", { name: "Enviar meu clamor" }).click()

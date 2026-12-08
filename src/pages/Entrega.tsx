@@ -2,12 +2,16 @@ import { useEffect, useRef, useState } from "react"
 import { Link, Navigate, useNavigate } from "react-router-dom"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
+import { AlertCircle, ChevronLeft } from "lucide-react"
+import { toast } from "sonner"
 
 import { StickyNav } from "@/components/clama/StickyNav"
 import { Footer } from "@/components/clama/Footer"
 import { AvisoCvv } from "@/components/clama/AvisoCvv"
 import { OfertaPicker } from "@/components/clama/OfertaPicker"
-import { InstituicaoPicker } from "@/components/clama/InstituicaoPicker"
+import { InstituicaoPicker, PainelMeta } from "@/components/clama/InstituicaoPicker"
+import { Etapas } from "@/components/clama/Etapas"
+import { Button } from "@/components/ui/button"
 import PastoralAlert from "@/components/utility/PastoralAlert"
 import { useSessao } from "@/contexts/SessaoContext"
 import { useApi } from "@/hooks/useApi"
@@ -17,7 +21,7 @@ import { corpoDoPedido, criarDoacaoAnonima } from "@/lib/api/doacoes"
 import { criarPedidoGratuito } from "@/lib/api/freemium"
 import { Turnstile, getTurnstileSiteKey, type TurnstileInstance } from "@/lib/captcha/turnstile"
 import { formatCurrency, maskCpfCnpj, reaisParaCentavos } from "@/lib/formatters"
-import { OFERTAS } from "@/lib/ofertas"
+import { OFERTAS, ofertaInicial } from "@/lib/ofertas"
 import { limparRascunho, lerRascunho, type Rascunho } from "@/lib/rascunho"
 import { pedidoSchema, type PedidoFormData, type PedidoFormInput } from "@/lib/schemas/pedido"
 import { TEMAS } from "@/lib/temas"
@@ -28,9 +32,21 @@ const MSG_INSTITUICAO = "Escolha a instituição que vai receber a sua parte da 
 const MSG_LIVRE = "O valor mínimo é R$ 1,00. Se preferir, escolha Gratuito."
 const MSG_GENERICA = "Algo não saiu como o esperado. Tente novamente."
 
-const campo = "w-full rounded-[10px] border-[1.5px] border-clama-cream-warm bg-white px-3 py-2 text-[0.95rem] outline-none focus:border-clama-gold-soft"
-const rotulo = "mb-1 block text-xs font-semibold uppercase tracking-wide text-clama-night/80"
-const erroCls = "mt-1 text-sm text-red-700"
+// Protótipo: `input.field`, `.lbl`, `.on-cream .err`, `.summary`.
+const campo =
+  "min-h-[50px] w-full rounded-xl border-[1.5px] border-[#ded4ec] bg-[#fdfcff] px-3.5 text-base text-clama-on-cream outline-none placeholder:text-[#8a8191] focus:border-clama-lilac"
+const rotulo = "mb-[7px] block text-xs font-semibold uppercase tracking-[0.08em] text-clama-on-cream-soft"
+const erroCls = "mt-[7px] flex items-start gap-2 text-sm text-[#a1281f]"
+const resumo = "flex flex-col gap-3 rounded-[20px] border border-clama-line-cream bg-white/60 px-5 py-[22px]"
+
+function Erro({ id, children, alerta }: { id?: string; children: React.ReactNode; alerta?: boolean }) {
+  return (
+    <p id={id} role={alerta ? "alert" : undefined} className={erroCls}>
+      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+      <span>{children}</span>
+    </p>
+  )
+}
 
 // Reuso do pedido pago (24h, mesmo prazo do Pix): só {id, assinatura SHA-256, criadoEm}, sem dado pessoal.
 const CHAVE_PAGO = "clama:pedido-pago"
@@ -48,6 +64,14 @@ function lerPedidoPago(): PedidoPago | null {
     return JSON.parse(localStorage.getItem(CHAVE_PAGO) ?? "null")
   } catch {
     return null
+  }
+}
+
+function guardarPedidoPago(id: string | undefined, assinatura: string) {
+  try {
+    localStorage.setItem(CHAVE_PAGO, JSON.stringify({ id, assinatura, criadoEm: Date.now() }))
+  } catch {
+    /* sem storage, sem reuso */
   }
 }
 
@@ -78,7 +102,7 @@ function EntregaForm({ rascunho }: { rascunho: Rascunho }) {
 
   const [instituicoes, setInstituicoes] = useState<Instituicao[]>([])
   const [metas, setMetas] = useState<Metas | null>(null)
-  const [ofertaId, setOfertaId] = useState("gratuito")
+  const [ofertaId, setOfertaId] = useState(() => ofertaInicial(OFERTAS).id)
   const [livre, setLivre] = useState("")
   const [instId, setInstId] = useState<number | null>(null)
   const [erroLivre, setErroLivre] = useState(false)
@@ -119,6 +143,9 @@ function EntregaForm({ rascunho }: { rascunho: Rascunho }) {
   const valor = oferta.valorCentavos === null ? reaisParaCentavos(livre) : oferta.valorCentavos
   const pago = oferta.valorCentavos !== 0
   const tema = TEMAS.find((t) => t.id === rascunho.tema)
+  const percentual = metas?.percentual
+  const parte = pago && percentual != null ? Math.round((valor * percentual) / 100) : 0
+  const inst = instituicoes.find((i) => i.id === instId) ?? null
   const mostrarCvv = rascunho.risco !== false
 
   const rotuloEnvio =
@@ -151,11 +178,11 @@ function EntregaForm({ rascunho }: { rascunho: Rascunho }) {
           id = usuario
             ? (await fetchApi<PedidoCriado>("/api/pedidos", { method: "POST", body: JSON.stringify(corpo), showToast: false })).id
             : (await criarDoacaoAnonima(corpo, token)).id
-          try {
-            localStorage.setItem(CHAVE_PAGO, JSON.stringify({ id, assinatura, criadoEm: Date.now() }))
-          } catch {
-            /* sem storage, sem reuso */
-          }
+          guardarPedidoPago(id, assinatura)
+        }
+        if (inst) {
+          const quanto = parte > 0 ? formatCurrency(parte) : "a sua parte"
+          toast.success(`Contribuição registrada. Assim que o Pix for pago, ${quanto} vai para ${inst.nome} e o restante mantém o Clama.`, { duration: 7000 })
         }
       } else if (usuario) {
         id = (
@@ -189,36 +216,61 @@ function EntregaForm({ rascunho }: { rascunho: Rascunho }) {
     void form.handleSubmit((d) => (oferaOk ? enviar(d) : undefined))(e)
   }
 
-  const percentual = metas?.percentual
-
   return (
-    <div className="min-h-screen bg-clama-cream text-clama-night">
+    <div className="faixa-creme min-h-screen">
       <StickyNav />
-      <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-        <Link to="/" className="mb-4 inline-block text-sm underline">
+      <main id="conteudo" tabIndex={-1} className="mx-auto max-w-[1180px] px-4 pb-[72px] pt-11 outline-none md:px-8">
+        <Link
+          to="/"
+          className="mb-3 inline-flex min-h-11 items-center gap-1.5 px-1.5 font-medium text-clama-on-cream-soft underline decoration-clama-night/25 underline-offset-[5px]"
+        >
+          <ChevronLeft className="h-[18px] w-[18px]" aria-hidden="true" />
           Voltar ao clamor
         </Link>
-        <div className="grid gap-10 lg:grid-cols-[1fr_380px]">
-          <form onSubmit={aoEnviar} noValidate className="flex flex-col gap-6">
-            <div className="flex flex-col gap-2">
-              <h1 className="font-display text-4xl leading-tight md:text-5xl">
-                Seu clamor já está <em className="text-clama-gold-soft">guardado</em>.
+        <Etapas atual={2} />
+        <div className="grid items-start gap-7 min-[960px]:grid-cols-[minmax(0,1.25fr)_minmax(0,0.9fr)] min-[960px]:gap-12">
+          <form onSubmit={aoEnviar} noValidate className="flex min-w-0 flex-col gap-5">
+            <div className="flex flex-col gap-2.5">
+              <h1 tabIndex={-1} className="font-display text-[clamp(36px,5vw,56px)] leading-[1.05] tracking-[-0.015em] outline-none">
+                Seu clamor já está <em className="text-clama-gold-deep">guardado</em>.
               </h1>
-              <p className="text-lg text-clama-night/75">Falta pouco: nos diga quem você é e, se quiser, como contribuir.</p>
+              <p className="font-verse text-[clamp(20px,2.2vw,24px)] italic leading-[1.35] text-clama-on-cream-soft">
+                Agora, só nos diga como a sua oração deve chegar até você.
+              </p>
             </div>
 
             {erroEnvio && <PastoralAlert variant="error">{erroEnvio}</PastoralAlert>}
 
-            <div className="flex flex-col gap-4 rounded-2xl border border-clama-cream-warm bg-white/60 p-5">
+            <div className="flex flex-col gap-4 rounded-[20px] border border-clama-line-cream bg-white px-5 py-[22px] text-clama-on-cream md:p-7">
               <div>
-                <label htmlFor="nome" className={rotulo}>Nome completo</label>
-                <input id="nome" autoComplete="name" className={campo} aria-invalid={!!errors.nome} {...register("nome")} />
-                {errors.nome && <p className={erroCls}>{errors.nome.message}</p>}
+                <label htmlFor="nome" className={rotulo}>Como podemos te chamar?</label>
+                <input
+                  id="nome"
+                  autoComplete="given-name"
+                  placeholder="Seu primeiro nome"
+                  className={campo}
+                  aria-invalid={!!errors.nome}
+                  aria-describedby={errors.nome ? "nome-dica erro-nome" : "nome-dica"}
+                  {...register("nome")}
+                />
+                <p id="nome-dica" className="mt-[7px] text-[13px] text-clama-on-cream-mute">
+                  Seu primeiro nome basta. É assim que a oração vai te chamar.
+                </p>
+                {errors.nome && <Erro id="erro-nome">{errors.nome.message}</Erro>}
               </div>
               <div>
                 <label htmlFor="email" className={rotulo}>E-mail</label>
-                <input id="email" type="email" autoComplete="email" className={campo} aria-invalid={!!errors.email} {...register("email")} />
-                {errors.email && <p className={erroCls}>{errors.email.message}</p>}
+                <input
+                  id="email"
+                  type="email"
+                  autoComplete="email"
+                  placeholder="voce@email.com"
+                  className={campo}
+                  aria-invalid={!!errors.email}
+                  aria-describedby={errors.email ? "erro-email" : undefined}
+                  {...register("email")}
+                />
+                {errors.email && <Erro id="erro-email">{errors.email.message}</Erro>}
               </div>
               <div>
                 <label htmlFor="cpf" className={rotulo}>CPF ou CNPJ</label>
@@ -228,19 +280,20 @@ function EntregaForm({ rascunho }: { rascunho: Rascunho }) {
                   placeholder="000.000.000-00"
                   className={campo}
                   aria-invalid={!!errors.cpf_cnpj}
+                  aria-describedby={errors.cpf_cnpj ? "erro-cpf" : undefined}
                   {...register("cpf_cnpj", {
                     onChange: (e) => setValue("cpf_cnpj", maskCpfCnpj(e.target.value), { shouldValidate: true }),
                   })}
                 />
-                {errors.cpf_cnpj && <p className={erroCls}>{errors.cpf_cnpj.message}</p>}
+                {errors.cpf_cnpj && <Erro id="erro-cpf">{errors.cpf_cnpj.message}</Erro>}
               </div>
             </div>
 
             {mostrarCvv && <AvisoCvv />}
 
-            <section className="flex flex-col gap-3">
-              <h2 className="font-display text-3xl">Sua contribuição</h2>
-              <p className="text-clama-night/75">
+            <section className="mt-2.5 flex flex-col gap-3">
+              <h2 className="font-display text-[32px] leading-[1.05]">Sua contribuição</h2>
+              <p className="text-clama-on-cream-soft">
                 Dê conforme o que o coração manda. Sua contribuição sustenta o Clama e uma instituição parceira. Ninguém fica sem
                 oração por não poder contribuir.
               </p>
@@ -258,15 +311,17 @@ function EntregaForm({ rascunho }: { rascunho: Rascunho }) {
                     aria-invalid={erroLivre}
                     aria-describedby={erroLivre ? "erro-livre" : undefined}
                   />
-                  {erroLivre && <p id="erro-livre" className={erroCls}>{MSG_LIVRE}</p>}
+                  {erroLivre && <Erro id="erro-livre">{MSG_LIVRE}</Erro>}
                 </div>
               )}
               {pago && (
-                <fieldset className="mt-2 flex flex-col gap-3 border-0 p-0">
-                  <legend className="mb-1 font-display text-2xl">Para qual instituição vai a sua parte?</legend>
-                  <p className="text-[15px] text-clama-night/75">
-                    {percentual != null ? `${percentual}% da sua contribuição` : "Parte da sua contribuição"} vai para a instituição
-                    que você escolher. O restante mantém o Clama.
+                <fieldset className="mt-1.5 flex flex-col gap-[7px] border-0 p-0">
+                  <legend className="mb-1.5 p-0 font-display text-2xl leading-[1.15]">Para qual instituição vai a sua parte?</legend>
+                  <p className="mb-1.5 text-[15px] text-clama-on-cream-soft">
+                    {percentual != null
+                      ? `${percentual}% da sua contribuição${parte > 0 ? ` (${formatCurrency(parte)})` : ""}`
+                      : "Parte da sua contribuição"}{" "}
+                    vai para a instituição que você escolher. O restante mantém o Clama.
                   </p>
                   <InstituicaoPicker
                     instituicoes={instituicoes}
@@ -274,19 +329,15 @@ function EntregaForm({ rascunho }: { rascunho: Rascunho }) {
                     value={instId}
                     onChange={(id) => { setInstId(id); setErroInst(null) }}
                   />
-                  {erroInst && <p role="alert" className={erroCls}>{erroInst}</p>}
+                  {erroInst && <Erro alerta>{erroInst}</Erro>}
                 </fieldset>
               )}
             </section>
 
-            <button
-              type="submit"
-              disabled={enviando || carregando}
-              className="min-h-14 rounded-full bg-clama-night px-6 text-base font-bold text-clama-cream hover:bg-clama-night-soft disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-clama-gold-soft"
-            >
+            <Button type="submit" variant="noite" disabled={enviando || carregando} className="min-h-[58px] w-full whitespace-normal">
               {enviando ? "Enviando..." : rotuloEnvio}
-            </button>
-            <p className="text-center text-[13px] text-clama-night/70">
+            </Button>
+            <p className="text-center text-[13px] text-clama-on-cream-soft">
               A contribuição não muda o que pedimos por você nem promete resultado. Ela sustenta o projeto e a instituição escolhida.
             </p>
             {!usuario && (
@@ -301,13 +352,25 @@ function EntregaForm({ rascunho }: { rascunho: Rascunho }) {
             )}
           </form>
 
-          <aside className="flex flex-col gap-3 self-start rounded-2xl border border-clama-cream-warm bg-white/60 p-5 lg:sticky lg:top-24">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-clama-gold-soft">Seu clamor</p>
-            {tema && (
-              <span className="self-start rounded-full bg-clama-night px-3 py-1 text-xs font-semibold text-clama-gold">{tema.rotulo}</span>
-            )}
-            <blockquote className="whitespace-pre-wrap font-verse text-lg italic">{rascunho.texto}</blockquote>
-            <Link to="/" className="self-start text-sm underline">Editar</Link>
+          <aside className="flex min-w-0 flex-col gap-4 min-[960px]:sticky min-[960px]:top-[calc(env(safe-area-inset-top,0px)+92px)]">
+            <div className={resumo}>
+              <p className="text-[11.5px] font-semibold uppercase tracking-[0.3em] text-clama-gold-deep">Seu clamor</p>
+              {tema && (
+                <span className="inline-flex min-h-8 items-center self-start rounded-full bg-clama-night px-4 text-[13px] font-medium text-clama-gold">
+                  {tema.rotulo}
+                </span>
+              )}
+              <blockquote className="m-0 max-h-[9.8em] overflow-auto whitespace-pre-wrap border-l-2 border-clama-gold-soft pl-3.5 font-verse text-[19px] italic leading-[1.4] text-clama-on-cream-soft">
+                {rascunho.texto}
+              </blockquote>
+              <Link
+                to="/"
+                className="self-start font-medium text-clama-on-cream-soft underline decoration-clama-night/25 underline-offset-[5px]"
+              >
+                Editar
+              </Link>
+            </div>
+            <PainelMeta inst={inst} metas={metas} gratuito={!pago} parte={parte} />
           </aside>
         </div>
       </main>
