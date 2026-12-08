@@ -16,7 +16,8 @@ import { PastoralApiError } from "@/lib/api"
 import LoadingSpinner from "@/components/utility/LoadingSpinner"
 import { PastoralAlert } from "@/components/utility/PastoralAlert"
 import { ComentariosDoBlog } from "@/components/clama/ComentariosDoBlog"
-import { SiteHeader } from "@/components/clama/SiteHeader"
+import { StickyNav } from "@/components/clama/StickyNav"
+import { Footer } from "@/components/clama/Footer"
 import { buildWhatsAppShareUrl } from "@/components/clama/WhatsAppShareButton"
 import { cn } from "@/lib/utils"
 import type { PedidoDaConta } from "@/types/pedido-customer.types"
@@ -71,7 +72,7 @@ export default function MinhaConta() {
 
   return (
     <div className="min-h-screen bg-clama-night text-clama-cream">
-      <SiteHeader active="conta" onAfterLogout={handleAfterLogout} />
+      <StickyNav onAfterLogout={handleAfterLogout} />
 
       <div className="mx-auto max-w-3xl px-5 pb-20 pt-8">
         {/* Saudação + abas integradas */}
@@ -116,11 +117,12 @@ export default function MinhaConta() {
           </div>
         </section>
 
-        <main className="mt-8">
+        <main id="conteudo" tabIndex={-1} className="mt-8">
           <HistoricoTab primeiroNome={primeiroNome} />
           <ComentariosDoBlog />
         </main>
       </div>
+      <Footer />
     </div>
   )
 }

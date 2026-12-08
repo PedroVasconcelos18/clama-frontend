@@ -1,90 +1,193 @@
-import { Link, useNavigate } from "react-router-dom";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
+import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { useSessao } from "@/contexts/SessaoContext";
 
 interface StickyNavProps {
   onCtaClick?: () => void;
   showCta?: boolean;
+  /** Depois do logout (default: volta para "/"). */
+  onAfterLogout?: () => void;
 }
 
-export function StickyNav({ onCtaClick, showCta = true }: StickyNavProps) {
-  const navigate = useNavigate();
-  const { usuario } = useSessao();
-  const isAuthenticated = !!usuario;
+const foco =
+  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-clama-gold";
+const navLink =
+  "rounded-full px-[14px] py-[10px] text-[14.5px] font-medium text-clama-ink-soft transition-colors hover:text-clama-gold-pale aria-[current=page]:bg-clama-gold/10 aria-[current=page]:text-clama-gold " +
+  foco;
 
+const icone = {
+  width: 22,
+  height: 22,
+  viewBox: "0 0 24 24",
+  fill: "none",
+  stroke: "currentColor",
+  strokeWidth: 1.8,
+  strokeLinecap: "round" as const,
+  strokeLinejoin: "round" as const,
+  "aria-hidden": true,
+};
+
+export function StickyNav({ onCtaClick, showCta = true, onAfterLogout }: StickyNavProps) {
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const { usuario, logout } = useSessao();
+  const isAuthenticated = !!usuario;
+  const inicial = usuario?.nomeCompleto?.trim().charAt(0).toUpperCase() || "C";
+
+  // Autenticado → o clamor nasce na home. Anônimo → ancora da LP (form gratuito).
+  const destinoClamar = isAuthenticated ? "/" : "/#fazer-pedido";
   const handleCtaClick = () => {
-    if (onCtaClick) {
-      onCtaClick();
-      return;
-    }
-    // Autenticado → o clamor nasce na home.
-    // Anônimo → ancora da LP (form gratuito).
-    if (isAuthenticated) {
-      navigate("/");
-      return;
-    }
-    navigate("/#fazer-pedido");
+    if (onCtaClick) return onCtaClick();
+    navigate(destinoClamar);
   };
 
+  const handleLogout = async () => {
+    await logout();
+    toast.success("Até logo. Que sua paz seja preservada.");
+    if (onAfterLogout) onAfterLogout();
+    else navigate("/");
+  };
+
+  const tab = (ativo: boolean) =>
+    cn(
+      "flex min-h-[60px] flex-col items-center justify-center gap-[3px] text-[11.5px] font-medium text-clama-ink-mute",
+      ativo && "text-clama-gold",
+      foco,
+    );
+
   return (
-    <nav
-      className="sticky top-0 z-50 bg-[rgba(26,10,46,0.97)] py-[0.9rem] px-4 sm:px-6"
-      role="navigation"
-      aria-label="Principal"
-    >
-      <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-y-1">
-        <Link
-          to="/"
-          className="font-serif text-[1.4rem] font-bold text-clama-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-clama-gold rounded"
-        >
-          Clama
-        </Link>
-
-        <div className="flex flex-wrap items-center justify-end gap-x-1 gap-y-1">
-          <Link to="/" className="font-sans text-[0.82rem] font-semibold text-clama-cream/80 hover:text-clama-gold transition-colors px-2 sm:px-3 py-2 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-clama-gold">
-            Fazer um clamor
-          </Link>
-          <Link to="/como-funciona" className="font-sans text-[0.82rem] font-semibold text-clama-cream/80 hover:text-clama-gold transition-colors px-2 sm:px-3 py-2 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-clama-gold">
-            Como funciona
-          </Link>
-          <a
-            href="/blog"
-            rel="external"
-            className="font-sans text-[0.82rem] font-semibold text-clama-cream/80 hover:text-clama-gold transition-colors px-2 sm:px-3 py-2 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-clama-gold"
+    <>
+      <header className="sticky top-0 z-20 border-b border-clama-line bg-[rgba(26,10,46,.92)] backdrop-blur-[10px]">
+        <div className="mx-auto flex min-h-[68px] max-w-6xl items-center gap-6 px-4 sm:px-6">
+          <Link
+            to="/"
+            aria-label="Clama, início"
+            className={cn("rounded font-display text-[28px] leading-none text-clama-gold", foco)}
           >
-            Blog
-          </a>
+            Clama<span className="text-white">.</span>
+          </Link>
 
-          {/* "Entrar" / "Sua jornada" à esquerda do CTA. */}
-          {isAuthenticated ? (
-            <Link
-              to="/conta"
-              className="font-sans text-[0.82rem] font-semibold text-clama-cream/80 hover:text-clama-gold transition-colors px-2 sm:px-3 py-2 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-clama-gold"
-            >
-              Sua jornada
-            </Link>
-          ) : (
-            <Link
-              to="/login"
-              className="font-sans text-[0.82rem] font-semibold text-clama-cream/80 hover:text-clama-gold transition-colors px-2 sm:px-3 py-2 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-clama-gold"
-            >
-              Entrar
-            </Link>
-          )}
+          <nav aria-label="Principal" className="ml-auto hidden gap-1 md:flex">
+            <NavLink to="/" end className={navLink}>
+              Fazer um clamor
+            </NavLink>
+            <NavLink to="/como-funciona" className={navLink}>
+              Como funciona
+            </NavLink>
+            <a href="/blog" rel="external" className={navLink}>
+              Blog
+            </a>
+          </nav>
 
-          <button
-            onClick={handleCtaClick}
-            aria-hidden={!showCta}
-            tabIndex={showCta ? 0 : -1}
-            className={cn(
-              "bg-clama-gold text-clama-night font-sans text-[0.82rem] font-bold py-2 px-5 rounded-full hover:bg-[#e8b530] transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-clama-gold",
-              !showCta && "opacity-0 pointer-events-none",
+          <div className="ml-auto flex items-center gap-1.5 md:ml-2">
+            {isAuthenticated ? (
+              <>
+                <Link
+                  to="/conta"
+                  className={cn(
+                    "inline-flex min-h-[42px] items-center gap-2 rounded-full px-3 text-[14.5px] font-medium text-clama-ink-soft hover:text-clama-gold-pale",
+                    foco,
+                  )}
+                >
+                  <span
+                    aria-hidden="true"
+                    className="inline-flex h-7 w-7 flex-none items-center justify-center rounded-full bg-clama-gold text-[13px] font-bold text-clama-night"
+                  >
+                    {inicial}
+                  </span>
+                  <span className="hidden sm:inline">Sua jornada</span>
+                </Link>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className={cn(
+                    "min-h-[42px] rounded-full px-3 text-[14px] text-clama-ink-mute hover:text-clama-gold-pale",
+                    foco,
+                  )}
+                >
+                  Sair
+                </button>
+              </>
+            ) : (
+              <Link
+                to="/login"
+                className={cn(
+                  "inline-flex min-h-[42px] items-center rounded-full px-3 text-[14.5px] font-medium text-clama-ink-soft hover:text-clama-gold-pale",
+                  foco,
+                )}
+              >
+                Entrar
+              </Link>
             )}
-          >
-            Fazer pedido
-          </button>
+
+            <button
+              onClick={handleCtaClick}
+              aria-hidden={!showCta}
+              tabIndex={showCta ? 0 : -1}
+              className={cn(
+                "min-h-[42px] rounded-full border-[1.5px] border-transparent bg-clama-gold px-[18px] text-[14px] font-semibold text-clama-night transition-colors hover:bg-clama-gold-pale",
+                foco,
+                !showCta && "opacity-0 pointer-events-none",
+              )}
+            >
+              Clamar agora
+            </button>
+          </div>
         </div>
-      </div>
-    </nav>
+      </header>
+
+      {/* Tabbar do celular (<768px). O Footer reserva o espaço dela. */}
+      <nav
+        aria-label="Atalhos"
+        className="fixed inset-x-0 bottom-0 z-[25] grid grid-cols-4 border-t border-clama-line bg-[rgba(17,7,32,.96)] pb-[env(safe-area-inset-bottom,0px)] pl-[max(8px,env(safe-area-inset-left,0px))] pr-[max(8px,env(safe-area-inset-right,0px))] backdrop-blur-[10px] md:hidden"
+      >
+        <Link to="/" aria-current={pathname === "/" ? "page" : undefined} className={tab(pathname === "/")}>
+          <svg {...icone}>
+            <path d="M3 11l9-8 9 8" />
+            <path d="M5 10v10h14V10" />
+          </svg>
+          Início
+        </Link>
+        <Link
+          to={destinoClamar}
+          onClick={(e) => {
+            if (onCtaClick) {
+              e.preventDefault();
+              onCtaClick();
+            }
+          }}
+          className={tab(false)}
+        >
+          <svg {...icone}>
+            <path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z" />
+            <path d="M13.5 6.5l4 4" />
+          </svg>
+          Clamar
+        </Link>
+        <Link
+          to="/conta"
+          aria-current={pathname === "/conta" ? "page" : undefined}
+          className={tab(pathname === "/conta")}
+        >
+          <svg {...icone}>
+            <path d="M12 3c2 3 4 4.5 4 7.5a4 4 0 0 1-8 0C8 7.5 10 6 12 3z" />
+            <path d="M8 19h8M10 22h4" />
+          </svg>
+          Jornada
+        </Link>
+        <Link
+          to="/como-funciona"
+          aria-current={pathname === "/como-funciona" ? "page" : undefined}
+          className={tab(pathname === "/como-funciona")}
+        >
+          <svg {...icone}>
+            <circle cx="12" cy="12" r="9" />
+            <path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17.5v.01" />
+          </svg>
+          Como funciona
+        </Link>
+      </nav>
+    </>
   );
 }

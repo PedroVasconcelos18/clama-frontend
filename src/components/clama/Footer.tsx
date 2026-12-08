@@ -36,17 +36,17 @@ function FacebookIcon() {
 
 export function Footer() {
   return (
-    <footer className="bg-[#110720] py-10 px-6 text-center">
+    <footer className="border-t border-clama-line bg-clama-night px-6 pb-[calc(2.5rem+60px+env(safe-area-inset-bottom,0px))] pt-11 text-center md:pb-11">
       {/* Logo */}
       <Link
         to="/"
-        className="font-serif text-[1.6rem] font-bold text-clama-gold inline-block mb-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-clama-gold rounded"
+        className="font-display text-[28px] leading-none text-clama-gold inline-block mb-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-clama-gold rounded"
       >
-        Clama.
+        Clama<span className="text-white">.</span>
       </Link>
 
       {/* Tagline */}
-      <p className="font-sans text-[0.78rem] text-white/45 leading-relaxed">
+      <p className="font-sans text-[11px] uppercase tracking-[0.26em] text-clama-ink-mute">
         Oração, justiça e ternura
       </p>
 
@@ -60,7 +60,7 @@ export function Footer() {
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Instagram do Clama"
-          className="text-white/60 hover:text-clama-gold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-clama-gold rounded"
+          className="text-clama-ink-mute hover:text-clama-gold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-clama-gold rounded"
         >
           <InstagramIcon />
         </a>
@@ -69,7 +69,7 @@ export function Footer() {
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Facebook do Clama"
-          className="text-white/60 hover:text-clama-gold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-clama-gold rounded"
+          className="text-clama-ink-mute hover:text-clama-gold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-clama-gold rounded"
         >
           <FacebookIcon />
         </a>
@@ -83,7 +83,7 @@ export function Footer() {
         <a
           href="/blog"
             rel="external"
-          className="text-white/60 hover:text-clama-gold underline-offset-4 hover:underline"
+          className="text-clama-ink-mute hover:text-clama-gold underline-offset-4 hover:underline"
         >
           Blog
         </a>
@@ -96,37 +96,37 @@ export function Footer() {
       >
         <Link
           to="/termos"
-          className="text-white/60 hover:text-clama-gold underline-offset-4 hover:underline"
+          className="text-clama-ink-mute hover:text-clama-gold underline-offset-4 hover:underline"
         >
           Termos de Uso
         </Link>
-        <span className="text-white/25">·</span>
+        <span className="text-clama-line-strong">·</span>
         <Link
           to="/privacidade"
-          className="text-white/60 hover:text-clama-gold underline-offset-4 hover:underline"
+          className="text-clama-ink-mute hover:text-clama-gold underline-offset-4 hover:underline"
         >
           Política de Privacidade
         </Link>
-        <span className="text-white/25">·</span>
+        <span className="text-clama-line-strong">·</span>
         <a
           href="mailto:contato@clama.me"
-          className="text-white/60 hover:text-clama-gold underline-offset-4 hover:underline"
+          className="text-clama-ink-mute hover:text-clama-gold underline-offset-4 hover:underline"
         >
           Contato
         </a>
       </nav>
 
       {/* Legal notice */}
-      <p className="mt-6 font-sans text-[0.72rem] text-white/35 leading-relaxed max-w-[520px] mx-auto">
+      <p className="mt-6 font-sans text-[0.72rem] text-clama-ink-mute leading-relaxed max-w-[520px] mx-auto">
         O Clama é uma plataforma de conteúdo de apoio espiritual motivacional.
         Não é uma instituição religiosa ou serviço de aconselhamento profissional.
       </p>
-      <p className="mt-3 font-sans text-[0.72rem] text-white/50 leading-relaxed max-w-[520px] mx-auto">
-        Se você está pensando em tirar a própria vida, ligue para o CVV: 188, gratuito, 24 horas, ou converse pelo chat em cvv.org.br. Em perigo agora, ligue 192 (SAMU).
+      <p className="mt-3 font-sans text-[0.82rem] text-clama-ink-mute leading-relaxed max-w-[560px] mx-auto">
+        Se você está pensando em tirar a própria vida, ligue para o CVV: <strong className="font-bold text-clama-gold">188</strong>, gratuito, 24 horas, ou converse pelo chat em cvv.org.br. Em perigo agora, ligue 192 (SAMU).
       </p>
 
       {/* Copyright */}
-      <p className="mt-4 font-sans text-[0.7rem] text-white/30">
+      <p className="mt-4 font-sans text-[0.7rem] text-clama-ink-mute">
         © {new Date().getFullYear()} Clama. Todos os direitos reservados.
       </p>
     </footer>

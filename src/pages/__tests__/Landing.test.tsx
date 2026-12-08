@@ -128,7 +128,7 @@ describe("Landing", () => {
 
   it("o CTA do menu rola até o formulário", () => {
     renderLanding()
-    fireEvent.click(screen.getByRole("button", { name: /fazer pedido/i }))
+    fireEvent.click(screen.getByRole("button", { name: /clamar agora/i }))
     expect(window.location.hash).toBe("#fazer-pedido")
   })
 })

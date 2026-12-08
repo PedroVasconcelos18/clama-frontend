@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import {
-  Link,
   useLocation,
   useNavigate,
   useSearchParams,
@@ -24,6 +23,8 @@ import { loginSchema, type LoginFormData } from "@/lib/schemas/customer"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { StickyNav } from "@/components/clama/StickyNav"
+import { Footer } from "@/components/clama/Footer"
 import { PastoralAlert } from "@/components/utility/PastoralAlert"
 import { LoadingSpinner } from "@/components/utility/LoadingSpinner"
 import { ForgotPasswordModal } from "@/components/customer/ForgotPasswordModal"
@@ -226,16 +227,12 @@ export default function Login() {
   }
 
   return (
-    <div className="min-h-screen bg-clama-night flex items-center justify-center px-4">
+    <div className="flex min-h-screen flex-col bg-clama-night text-clama-cream">
+      <StickyNav />
+      <main id="conteudo" tabIndex={-1} className="flex flex-1 items-center justify-center px-4 py-10">
       <div className="w-full max-w-sm">
-        {/* Logo */}
         <div className="text-center mb-8">
-          <Link to="/">
-            <h1 className="font-serif text-clama-gold text-3xl tracking-wide">
-              Clama
-            </h1>
-          </Link>
-          <p className="text-clama-cream/60 text-sm mt-2">Sua conta no Clama</p>
+          <h1 className="font-display text-clama-gold text-3xl">Sua conta no Clama</h1>
         </div>
 
         {/* Flash message (one-shot) — vem de outra página via location.state. */}
@@ -367,6 +364,8 @@ export default function Login() {
         onOpenChange={setForgotOpen}
         defaultEmail={emailValue ?? ""}
       />
+      </main>
+      <Footer />
     </div>
   )
 }

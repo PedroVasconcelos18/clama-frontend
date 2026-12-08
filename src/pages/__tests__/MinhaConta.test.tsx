@@ -8,7 +8,7 @@ import { SessaoProvider } from "@/contexts/SessaoContext"
 import { formatCurrency } from "@/lib/formatters"
 import { mockApiFetch, usuarioFixture } from "@/test/sessao"
 
-vi.mock("@/components/clama/SiteHeader", () => ({ SiteHeader: () => null }))
+vi.mock("@/components/clama/StickyNav", () => ({ StickyNav: () => null }))
 
 const PENDENTE = "aaaaaaaa-0000-0000-0000-000000000001"
 const PEDIDOS = [
