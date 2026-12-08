@@ -1642,6 +1642,7 @@ export interface components {
             valorCentavos?: number;
         };
         PedidoDaConta: {
+            clamor?: string;
             /** Format: date-time */
             criadoEm?: string;
             gratuito?: boolean;

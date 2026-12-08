@@ -1,14 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
-import {
-  Calendar,
-  Check,
-  Hourglass,
-  CircleDollarSign,
-  RefreshCw,
-  TriangleAlert,
-  X,
-} from "lucide-react"
+import { Lock, X } from "lucide-react"
 
 import { useSessao } from "@/contexts/SessaoContext"
 import { useApi } from "@/hooks/useApi"
@@ -18,122 +10,120 @@ import { PastoralAlert } from "@/components/utility/PastoralAlert"
 import { ComentariosDoBlog } from "@/components/clama/ComentariosDoBlog"
 import { StickyNav } from "@/components/clama/StickyNav"
 import { Footer } from "@/components/clama/Footer"
-import { buildWhatsAppShareUrl } from "@/components/clama/WhatsAppShareButton"
+import { buttonVariants } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
+import { separarVersiculo } from "@/lib/oracao"
 import type { PedidoDaConta } from "@/types/pedido-customer.types"
 import { formatCurrency } from "@/lib/formatters"
 import { TEMAS } from "@/lib/temas"
 
-
 /**
- * "Sua jornada" (v2): a área logada do customer, só com "Meus clamores" e a conta (o menu do SiteHeader).
- * O clamor novo nasce na home (link "Fazer um clamor"). Redesign conta-design.
- *
- * Mantém a lógica original: auth gate, fetch de pedidos
- * com debounce de filtro de data, expand da oração entregue. O visual segue os
- * mockups (clama-docs/conta-design): saudação com vela, abas integradas no
- * card, cards de pedido com coluna de data, badges de 7 estados, oração
- * expandida em forma devocional.
- *
- * Ações contextuais do mockup que dependem de backend inexistente no subset
- * seguro do customer (Finalizar pagamento → provider_checkout_url não exposto por
- * segurança; Reenviar e-mail / Tentar novamente → sem endpoint customer) são
- * substituídas pela NOTA explicativa do próprio mockup. "Compartilhar" no
- * expandido reusa `buildWhatsAppShareUrl` (lógica de share de oração existente).
+ * "Sua jornada" (v2) no visual do protótipo (`V.jornada`): faixa creme, "Meus clamores"
+ * com o texto do clamor (some com a purga de 30 dias) e a oração entregue.
+ * Deslogado vê a prévia (`jornadaPreview()`) em vez de ser redirecionado.
+ * Sem caminhos, marcos, mural nem WhatsApp (decisão 5).
  */
+const eyebrow = "text-[11.5px] font-semibold uppercase tracking-[.3em] text-clama-gold-deep"
+const titulo = "font-display text-[clamp(44px,6vw,76px)] leading-[1.02] tracking-[-0.015em] outline-none"
+const cartao = "flex flex-col gap-3 rounded-[20px] border border-clama-line-cream bg-white/60 px-5 py-[22px]"
+
 export default function MinhaConta() {
   const navigate = useNavigate()
-  const { usuario, carregando: isLoading } = useSessao()
-  const isAuthenticated = !!usuario
-
-  useEffect(() => {
-    if (isLoading) return
-    if (!isAuthenticated) {
-      navigate(`/login?next=${encodeURIComponent("/conta")}`, { replace: true })
-    }
-  }, [isAuthenticated, isLoading, navigate])
+  const { usuario, carregando } = useSessao()
 
   const handleAfterLogout = useCallback(() => {
     navigate("/", { replace: true })
   }, [navigate])
 
-  const primeiroNome = useMemo(() => {
-    if (!usuario?.nomeCompleto) return "amada"
-    return usuario.nomeCompleto.split(" ")[0] || "amada"
-  }, [usuario])
-
-  if (isLoading || !isAuthenticated) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-clama-night">
-        <LoadingSpinner size={32} />
-      </div>
-    )
-  }
+  const primeiroNome = usuario?.nomeCompleto?.split(" ")[0] || "amada"
 
   return (
-    <div className="min-h-screen bg-clama-night text-clama-cream">
+    <div className="faixa-creme min-h-screen">
       <StickyNav onAfterLogout={handleAfterLogout} />
-
-      <div className="mx-auto max-w-3xl px-5 pb-20 pt-8">
-        {/* Saudação + abas integradas */}
-        <section className="relative overflow-hidden rounded-3xl border border-clama-gold/20 bg-clama-night-deep">
-          <span
-            aria-hidden
-            className="pointer-events-none absolute inset-0"
-            style={{
-              backgroundImage:
-                "radial-gradient(60% 100% at 100% 0%, rgba(240,192,64,0.13), rgba(0,0,0,0) 60%), radial-gradient(50% 80% at 0% 100%, rgba(212,160,23,0.08), rgba(0,0,0,0) 60%)",
-            }}
-          />
-          <div className="relative px-7 pt-8 md:px-10 md:pt-10">
-            <div className="flex items-start justify-between gap-6">
-              <div>
-                <p className="font-sans text-[0.68rem] font-semibold uppercase tracking-[0.24em] text-clama-gold-soft">
-                  Olá, {primeiroNome}
-                </p>
-                <h1 className="mt-3 font-serif text-[2rem] leading-[1.1] text-clama-cream md:text-[2.6rem]">
-                  Sua <span className="italic text-clama-gold">jornada</span>
+      <main id="conteudo" tabIndex={-1} className="mx-auto max-w-[880px] px-4 pb-[72px] pt-14 outline-none md:px-8">
+        {carregando ? (
+          <div className="flex justify-center py-20">
+            <LoadingSpinner size={32} />
+          </div>
+        ) : usuario ? (
+          <>
+            <div className="mb-[30px] flex flex-wrap items-end justify-between gap-4">
+              <div className="flex flex-col gap-2.5">
+                <p className={eyebrow}>Olá, {primeiroNome}</p>
+                <h1 tabIndex={-1} className={titulo}>
+                  Sua <em className="text-clama-gold-deep">jornada</em>
                 </h1>
-                <p className="mt-3 max-w-md text-[0.9rem] leading-relaxed text-clama-cream/55">
-                  Aqui ficam os seus clamores e as orações que você recebeu.
+                <p className="flex items-center gap-2 text-sm text-clama-on-cream-soft">
+                  <Lock aria-hidden className="h-4 w-4" />
+                  Só você vê esta página.
                 </p>
               </div>
-              <span
-                aria-hidden
-                className="hidden shrink-0 select-none text-[2.6rem] drop-shadow-[0_0_18px_rgba(240,192,64,0.55)] sm:block"
-              >
-                🕯️
-              </span>
-            </div>
-
-            <div className="mt-7 border-t border-clama-gold/12 py-4">
-              <Link
-                to="/"
-                className="inline-block rounded-full bg-clama-gold px-5 py-2.5 font-sans text-sm font-bold text-clama-night hover:bg-[#e8b530]"
-              >
+              <Link to="/" className={buttonVariants({ variant: "noite", size: null })}>
                 Fazer um clamor
               </Link>
             </div>
-          </div>
-        </section>
-
-        <main id="conteudo" tabIndex={-1} className="mt-8">
-          <HistoricoTab primeiroNome={primeiroNome} />
-          <ComentariosDoBlog />
-        </main>
-      </div>
+            <Historico primeiroNome={primeiroNome} />
+            <ComentariosDoBlog />
+          </>
+        ) : (
+          <JornadaPrevia />
+        )}
+      </main>
       <Footer />
     </div>
   )
 }
 
 // ---------------------------------------------------------------------------
-
-// ---------------------------------------------------------------------------
-// HISTÓRICO
+// PRÉVIA (deslogado)
 // ---------------------------------------------------------------------------
 
-function HistoricoTab({ primeiroNome }: { primeiroNome: string }) {
+function JornadaPrevia() {
+  return (
+    <div className="flex flex-col gap-9">
+      <div className="flex flex-col gap-3.5">
+        <p className={eyebrow}>Sua área no Clama</p>
+        <h1 tabIndex={-1} className={titulo}>
+          Sua <em className="text-clama-gold-deep">jornada</em>
+        </h1>
+        <p className="max-w-[48ch] text-[17px] text-clama-on-cream-soft">
+          Um espaço só seu para acompanhar seus clamores e reler as orações que você recebeu.
+        </p>
+        <div>
+          <Link
+            to={`/login?next=${encodeURIComponent("/conta")}`}
+            className={buttonVariants({ variant: "noite", size: null })}
+          >
+            Entrar ou criar conta
+          </Link>
+        </div>
+      </div>
+      <ul className="grid gap-4 min-[760px]:grid-cols-2">
+        <li className={cartao}>
+          <h2 className="font-display text-[23px]">Meus clamores</h2>
+          <p className="text-[15px] text-clama-on-cream-soft">
+            Veja o que você pediu, acompanhe cada pedido e releia a oração que recebeu.
+          </p>
+        </li>
+        <li className={cartao}>
+          <h2 className="font-display text-[23px]">Só você vê</h2>
+          <p className="text-[15px] text-clama-on-cream-soft">
+            Nada desta página aparece para outras pessoas.
+          </p>
+        </li>
+      </ul>
+    </div>
+  )
+}
+
+// ---------------------------------------------------------------------------
+// MEUS CLAMORES
+// ---------------------------------------------------------------------------
+
+const campoData =
+  "min-h-[44px] rounded-[14px] border border-clama-line-cream bg-white px-3 text-sm text-clama-on-cream outline-none focus:border-clama-gold-deep"
+
+function Historico({ primeiroNome }: { primeiroNome: string }) {
   const { fetchApi } = useApi()
   const [pedidos, setPedidos] = useState<PedidoDaConta[] | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -168,95 +158,67 @@ function HistoricoTab({ primeiroNome }: { primeiroNome: string }) {
     return () => clearTimeout(t)
   }, [loadPedidos])
 
-  const limparFiltros = () => {
-    setFrom("")
-    setTo("")
-  }
-
   const temFiltros = from !== "" || to !== ""
 
   return (
-    <div>
-      <h2 className="mb-4 font-serif text-[1.4rem] text-clama-cream">
-        Meus clamores
-      </h2>
-      {/* Filtro — toolbar compacta */}
-      <section
-        className="rounded-2xl border border-clama-gold/15 bg-clama-night-deep px-4 py-3"
+    <section className="flex flex-col gap-4">
+      <h2 className="font-display text-[30px]">Meus clamores</h2>
+      <div
+        role="group"
         aria-label="Filtros do histórico"
+        className="flex flex-wrap items-center gap-x-4 gap-y-3 text-sm text-clama-on-cream-soft"
       >
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-          <span className="inline-flex items-center gap-2 font-sans text-[0.68rem] font-semibold uppercase tracking-[0.2em] text-clama-gold-soft">
-            <Calendar aria-hidden className="h-3.5 w-3.5" />
-            Filtrar
+        <label className="flex items-center gap-2">
+          De
+          <input
+            id="filter-from"
+            type="date"
+            value={from}
+            onChange={(e) => setFrom(e.target.value)}
+            max={to || undefined}
+            className={campoData}
+          />
+        </label>
+        <label className="flex items-center gap-2">
+          Até
+          <input
+            id="filter-to"
+            type="date"
+            value={to}
+            onChange={(e) => setTo(e.target.value)}
+            min={from || undefined}
+            className={campoData}
+          />
+        </label>
+        <button
+          type="button"
+          onClick={() => {
+            setFrom("")
+            setTo("")
+          }}
+          disabled={!temFiltros}
+          className="inline-flex min-h-[44px] items-center gap-1.5 px-1.5 font-medium underline decoration-clama-night/25 underline-offset-[5px] disabled:no-underline disabled:opacity-40"
+        >
+          <X aria-hidden className="h-3.5 w-3.5" />
+          Limpar
+        </button>
+        {pedidos !== null && (
+          <span className="ml-auto text-clama-on-cream-mute">
+            {pedidos.length} {pedidos.length === 1 ? "pedido" : "pedidos"}
           </span>
-          <div className="flex items-center gap-2">
-            <label
-              htmlFor="filter-from"
-              className="font-sans text-[0.78rem] text-clama-cream/55"
-            >
-              De
-            </label>
-            <input
-              id="filter-from"
-              type="date"
-              value={from}
-              onChange={(e) => setFrom(e.target.value)}
-              max={to || undefined}
-              className="rounded-lg border border-clama-gold/30 bg-clama-night px-3 py-1.5 text-sm text-clama-cream outline-none [color-scheme:dark] focus:border-clama-gold"
-            />
-          </div>
-          <div className="flex items-center gap-2">
-            <label
-              htmlFor="filter-to"
-              className="font-sans text-[0.78rem] text-clama-cream/55"
-            >
-              Até
-            </label>
-            <input
-              id="filter-to"
-              type="date"
-              value={to}
-              onChange={(e) => setTo(e.target.value)}
-              min={from || undefined}
-              className="rounded-lg border border-clama-gold/30 bg-clama-night px-3 py-1.5 text-sm text-clama-cream outline-none [color-scheme:dark] focus:border-clama-gold"
-            />
-          </div>
-          <button
-            type="button"
-            onClick={limparFiltros}
-            disabled={!temFiltros}
-            className={cn(
-              "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 font-sans text-[0.72rem] font-semibold uppercase tracking-[0.12em] transition-colors",
-              temFiltros
-                ? "border-clama-gold/40 text-clama-gold hover:bg-clama-gold/10"
-                : "cursor-default border-clama-cream/15 text-clama-cream/30",
-            )}
-          >
-            <X aria-hidden className="h-3 w-3" />
-            Limpar
-          </button>
-          {pedidos !== null && (
-            <span className="ml-auto border-l border-clama-gold/15 pl-4 font-sans text-[0.78rem] text-clama-cream/45">
-              {pedidos.length}{" "}
-              {pedidos.length === 1 ? "pedido" : "pedidos"}
-            </span>
-          )}
-        </div>
-      </section>
+        )}
+      </div>
 
       {error && (
-        <div className="mt-6">
+        <div>
           <PastoralAlert variant="error">{error}</PastoralAlert>
-          <div className="mt-3 text-center">
-            <button
-              type="button"
-              onClick={loadPedidos}
-              className="rounded-full border border-clama-gold/40 px-5 py-2 text-sm text-clama-cream transition-colors hover:bg-clama-gold/10"
-            >
-              Tentar novamente
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={loadPedidos}
+            className="mt-3 min-h-[44px] px-1.5 font-medium text-clama-on-cream-soft underline decoration-clama-night/25 underline-offset-[5px]"
+          >
+            Tentar novamente
+          </button>
         </div>
       )}
 
@@ -266,173 +228,77 @@ function HistoricoTab({ primeiroNome }: { primeiroNome: string }) {
         </div>
       )}
 
-      {!error && pedidos !== null && pedidos.length === 0 && (
-        <EmptyState hasFilters={temFiltros} />
-      )}
+      {!error && pedidos !== null && pedidos.length === 0 &&
+        (temFiltros ? (
+          <div className={cartao}>
+            <p className="text-clama-on-cream-soft">
+              Nenhum pedido nesse período. Tente ajustar as datas ou limpar os filtros.
+            </p>
+          </div>
+        ) : (
+          <div className={cartao}>
+            <p className="text-clama-on-cream-soft">Você ainda não fez um clamor com esta conta.</p>
+            <Link to="/" className={cn(buttonVariants({ variant: "noite", size: null }), "self-start")}>
+              Fazer meu clamor
+            </Link>
+          </div>
+        ))}
 
-      {!error && pedidos !== null && pedidos.length > 0 && (
-        <div className="mt-6 flex flex-col gap-4">
-          {pedidos.map((p) => (
-            <PedidoCard
-              key={p.id}
-              pedido={p}
-              primeiroNome={primeiroNome}
-              expanded={expandedId === p.id}
-              onToggle={() =>
-                setExpandedId((cur) => (cur === p.id ? null : (p.id ?? null)))
-              }
-            />
-          ))}
-        </div>
-      )}
-    </div>
+      {!error &&
+        pedidos?.map((p) => (
+          <PedidoCard
+            key={p.id}
+            pedido={p}
+            primeiroNome={primeiroNome}
+            expanded={expandedId === p.id}
+            onToggle={() => setExpandedId((cur) => (cur === p.id ? null : (p.id ?? null)))}
+          />
+        ))}
+    </section>
   )
 }
 
 // ---------------------------------------------------------------------------
-// ESTADO VAZIO
+// STATUS (badge do protótipo, cores para fundo creme)
 // ---------------------------------------------------------------------------
 
-function EmptyState({ hasFilters }: { hasFilters: boolean }) {
-  if (hasFilters) {
-    return (
-      <div className="mt-6 rounded-2xl border border-clama-gold/15 bg-clama-night-deep px-6 py-12 text-center">
-        <h3 className="font-serif text-[1.2rem] text-clama-cream">
-          Nenhum pedido nesse período
-        </h3>
-        <p className="mx-auto mt-2 max-w-sm text-[0.9rem] leading-relaxed text-clama-cream/55">
-          Tente ajustar as datas ou limpar os filtros.
-        </p>
-      </div>
-    )
-  }
-  return (
-    <div className="relative mt-6 overflow-hidden rounded-2xl border border-clama-gold/15 bg-clama-night-deep px-6 py-16 text-center">
-      <span
-        aria-hidden
-        className="pointer-events-none absolute inset-0"
-        style={{
-          backgroundImage:
-            "radial-gradient(50% 60% at 50% 30%, rgba(240,192,64,0.08), rgba(0,0,0,0) 70%)",
-        }}
-      />
-      <div className="relative">
-        <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full border border-clama-gold/40 bg-clama-gold/10">
-          <span className="text-2xl" role="img" aria-label="vela">
-            🕯️
-          </span>
-        </div>
-        <p className="font-sans text-[0.66rem] font-semibold uppercase tracking-[0.22em] text-clama-gold-soft">
-          Seu santuário ainda em silêncio
-        </p>
-        <h3 className="mt-3 font-serif text-[1.5rem] leading-tight text-clama-cream">
-          Seu primeiro clamor ainda não veio.
-        </h3>
-        <p className="mx-auto mt-3 max-w-md text-[0.92rem] leading-relaxed text-clama-cream/55">
-          Conta o que tá pesando — pode ser um luto, uma cura que demora, uma
-          decisão difícil. A gente escreve uma oração só pra você.
-        </p>
-        <Link
-          to="/"
-          className="mt-7 inline-flex items-center gap-2 rounded-full bg-clama-gold px-6 py-3 text-sm font-semibold text-clama-night transition-colors hover:bg-clama-gold-soft"
-        >
-          Fazer meu primeiro clamor →
-        </Link>
-      </div>
-    </div>
-  )
+const TOM = {
+  feito: "border-[rgba(15,107,74,.35)] bg-[rgba(52,211,153,.14)] text-[#0f6b4a]",
+  andamento: "border-[rgba(91,52,201,.35)] bg-[rgba(138,92,246,.1)] text-[#5b34c9]",
+  pagamento: "border-clama-gold-deep/40 bg-clama-gold/10 text-clama-gold-deep",
+  erro: "border-[rgba(161,40,31,.35)] bg-[rgba(161,40,31,.06)] text-[#a1281f]",
 }
 
-// ---------------------------------------------------------------------------
-// STATUS BADGE — 7 estados, 4 tons
-// ---------------------------------------------------------------------------
-
-type Tone = "success" | "gold" | "amber" | "error"
-
-interface StatusInfo {
-  label: string
-  tone: Tone
-  Icon: typeof Check
-  ping?: boolean
-  /** Nota explicativa (substitui ações sem backend, do próprio mockup). */
-  nota?: string
-}
-
-function statusToInfo(status: PedidoDaConta["status"]): StatusInfo {
+function statusToInfo(status: PedidoDaConta["status"]): { label: string; tom: keyof typeof TOM; nota?: string } {
   switch (status) {
     case "ENVIADA":
-      return { label: "Entregue", tone: "success", Icon: Check }
+      return { label: "Oração entregue", tom: "feito" }
     case "GERANDO_ORACAO":
     case "ORACAO_GERADA":
-      return { label: "Preparando", tone: "gold", Icon: Hourglass, ping: true }
+      return { label: "Preparando", tom: "andamento" }
     case "AGUARDANDO_PAGAMENTO":
       return {
         label: "Aguardando pagamento",
-        tone: "amber",
-        Icon: CircleDollarSign,
+        tom: "pagamento",
         nota: "Sua oração começa assim que o pagamento for confirmado.",
       }
     case "PAGO":
-      return { label: "Pago", tone: "success", Icon: Check }
+      return { label: "Pago", tom: "feito" }
     case "AGUARDANDO_NOVA_TENTATIVA":
-      return { label: "Reenviando", tone: "gold", Icon: RefreshCw, ping: true }
+      return { label: "Reenviando", tom: "andamento" }
     case "ERRO":
       return {
         label: "Tivemos um soluço",
-        tone: "error",
-        Icon: TriangleAlert,
-        nota: "Tivemos um soluço aqui. Estamos refazendo — em breve ela chega até você.",
+        tom: "erro",
+        nota: "Tivemos um soluço aqui. Estamos refazendo; em breve ela chega até você.",
       }
     default:
-      return { label: status ?? "—", tone: "gold", Icon: Hourglass }
+      return { label: status ?? "Em andamento", tom: "andamento" }
   }
 }
 
-const TONE_CLASSES: Record<Tone, string> = {
-  success: "border-emerald-400/40 bg-emerald-400/10 text-emerald-300",
-  gold: "border-clama-gold/45 bg-clama-gold/10 text-clama-gold",
-  amber: "border-amber-400/40 bg-amber-400/10 text-amber-300",
-  error: "border-red-400/40 bg-red-400/10 text-red-300",
-}
-const TONE_DOT: Record<Tone, string> = {
-  success: "bg-emerald-300",
-  gold: "bg-clama-gold",
-  amber: "bg-amber-300",
-  error: "bg-red-300",
-}
-
-function StatusBadge({ info }: { info: StatusInfo }) {
-  return (
-    <span
-      className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-sans text-[0.64rem] font-semibold uppercase tracking-[0.12em]",
-        TONE_CLASSES[info.tone],
-      )}
-    >
-      <span className="relative flex h-1.5 w-1.5">
-        {info.ping && (
-          <span
-            className={cn(
-              "absolute inline-flex h-full w-full animate-ping rounded-full opacity-60",
-              TONE_DOT[info.tone],
-            )}
-          />
-        )}
-        <span
-          className={cn(
-            "relative inline-flex h-1.5 w-1.5 rounded-full",
-            TONE_DOT[info.tone],
-          )}
-        />
-      </span>
-      {info.label}
-      <info.Icon aria-hidden className="h-3 w-3" />
-    </span>
-  )
-}
-
 // ---------------------------------------------------------------------------
-// PEDIDO CARD
+// PEDIDO (.summary do protótipo)
 // ---------------------------------------------------------------------------
 
 function PedidoCard({
@@ -446,159 +312,97 @@ function PedidoCard({
   expanded: boolean
   onToggle: () => void
 }) {
-  const dt = useMemo(() => new Date(pedido.criadoEm ?? ""), [pedido.criadoEm])
-  const dia = dt.toLocaleDateString("pt-BR", { day: "2-digit" })
-  const mes = dt
-    .toLocaleDateString("pt-BR", { month: "short" })
-    .replace(".", "")
-    .toUpperCase()
-  const ano = dt.toLocaleDateString("pt-BR", { year: "numeric" })
-  const dataExtenso = dt.toLocaleDateString("pt-BR", {
-    day: "2-digit",
-    month: "long",
-    year: "numeric",
-  })
-
-  const info = useMemo(() => statusToInfo(pedido.status), [pedido.status])
-  const titulo = pedido.gratuito
-    ? "Oração gratuita"
-    : pedido.plano || "Oração"
+  const data = useMemo(
+    () =>
+      new Date(pedido.criadoEm ?? "").toLocaleDateString("pt-BR", {
+        day: "2-digit",
+        month: "long",
+        year: "numeric",
+      }),
+    [pedido.criadoEm],
+  )
+  const info = statusToInfo(pedido.status)
+  const nomeDoPlano = pedido.gratuito ? "Oração gratuita" : pedido.plano || "Oração"
   const rotuloDoTema = TEMAS.find((t) => t.id === pedido.tema)?.rotulo
   const podeExpandir = pedido.status === "ENVIADA" && !!pedido.oracaoGerada
 
   return (
-    <article className="overflow-hidden rounded-2xl border border-clama-gold/15 bg-clama-night-deep transition-colors hover:border-clama-gold/25">
-      <button
-        type="button"
-        onClick={podeExpandir ? onToggle : undefined}
-        aria-expanded={expanded}
-        className={cn(
-          "flex w-full gap-5 p-5 text-left transition-colors",
-          podeExpandir ? "cursor-pointer hover:bg-clama-night/40" : "cursor-default",
-        )}
-      >
-        {/* Coluna data */}
-        <div className="flex w-12 shrink-0 flex-col items-center pt-1 text-center">
-          <span className="font-serif text-2xl leading-none text-clama-cream">
-            {dia}
-          </span>
-          <span className="mt-1 font-sans text-[0.6rem] font-semibold uppercase tracking-[0.14em] text-clama-gold-soft">
-            {mes}
-          </span>
-          <span className="mt-0.5 font-sans text-[0.6rem] text-clama-cream/35">
-            {ano}
-          </span>
-        </div>
-
-        {/* Centro */}
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
-            <div className="min-w-0">
-              <h3 className="font-serif text-[1.1rem] leading-tight text-clama-cream">
-                {titulo}
-              </h3>
-              {rotuloDoTema && (
-                <p className="mt-1 font-sans text-[0.78rem] text-clama-gold-soft">
-                  {rotuloDoTema}
-                </p>
-              )}
-              {!pedido.gratuito && pedido.valorCentavos != null && (
-                <p className="mt-1 font-sans text-[0.78rem] text-clama-cream/50">
-                  {formatCurrency(pedido.valorCentavos)}
-                </p>
-              )}
-            </div>
-            <div className="flex shrink-0 flex-col items-end gap-2">
-              <StatusBadge info={info} />
-              {podeExpandir && (
-                <span className="font-sans text-[0.72rem] font-semibold uppercase tracking-[0.1em] text-clama-gold/80">
-                  {expanded ? "Recolher ▴" : "Ver oração ▾"}
-                </span>
-              )}
-            </div>
-          </div>
-
-          {info.nota && (
-            <p className="mt-3 flex gap-2 border-l-2 border-clama-gold/30 pl-3 font-sans text-[0.8rem] leading-relaxed text-clama-cream/55">
-              {info.nota}
-            </p>
+    <article className={cn(cartao, "gap-3.5")}>
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
+          {rotuloDoTema && (
+            <span className="inline-flex min-h-[30px] items-center rounded-full bg-clama-night px-4 text-[12.5px] font-medium text-clama-gold">
+              {rotuloDoTema}
+            </span>
           )}
+          <span className="text-[13px] text-clama-on-cream-mute">{data}</span>
         </div>
-      </button>
+        <span
+          className={cn(
+            "inline-flex items-center rounded-full border px-[13px] py-1.5 text-[11.5px] font-semibold uppercase tracking-[.14em]",
+            TOM[info.tom],
+          )}
+        >
+          {info.label}
+        </span>
+      </div>
+
+      {pedido.clamor && (
+        <blockquote className="max-h-[9.8em] overflow-auto whitespace-pre-line border-l-2 border-clama-gold-soft pl-3.5 font-verse text-[19px] italic leading-[1.4] text-clama-on-cream-soft">
+          {pedido.clamor}
+        </blockquote>
+      )}
+
+      <p className="text-sm text-clama-on-cream-soft">
+        {nomeDoPlano}
+        {!pedido.gratuito && pedido.valorCentavos != null && ` · ${formatCurrency(pedido.valorCentavos)}`}
+      </p>
+
+      {info.nota && <p className="text-sm text-clama-on-cream-soft">{info.nota}</p>}
 
       {pedido.status === "AGUARDANDO_PAGAMENTO" && (
-        <div className="border-t border-clama-gold/10 px-5 py-3 text-right">
-          <Link
-            to={`/confirmacao?pedido_id=${pedido.id}`}
-            className="inline-flex items-center gap-1.5 rounded-full border border-clama-gold/40 px-4 py-1.5 font-sans text-[0.75rem] font-semibold uppercase tracking-[0.1em] text-clama-gold transition-colors hover:bg-clama-gold/10"
-          >
-            Ver Pix
-          </Link>
-        </div>
+        <Link
+          to={`/confirmacao?pedido_id=${pedido.id}`}
+          className={cn(buttonVariants({ variant: "noite", size: null }), "self-start")}
+        >
+          Ver Pix
+        </Link>
+      )}
+
+      {podeExpandir && (
+        <button
+          type="button"
+          onClick={onToggle}
+          aria-expanded={expanded}
+          className="min-h-[44px] self-start font-medium text-clama-on-cream-soft underline decoration-clama-night/25 underline-offset-[5px]"
+        >
+          {expanded ? "Recolher a oração" : "Ver oração"}
+        </button>
       )}
 
       {podeExpandir && expanded && pedido.oracaoGerada && (
-        <OracaoExpandida
-          texto={pedido.oracaoGerada}
-          dataExtenso={dataExtenso}
-          primeiroNome={primeiroNome}
-        />
+        <OracaoExpandida texto={pedido.oracaoGerada} primeiroNome={primeiroNome} />
       )}
     </article>
   )
 }
 
-function OracaoExpandida({
-  texto,
-  dataExtenso,
-  primeiroNome,
-}: {
-  texto: string
-  dataExtenso: string
-  primeiroNome: string
-}) {
+function OracaoExpandida({ texto, primeiroNome }: { texto: string; primeiroNome: string }) {
+  const { oracao, versiculo } = separarVersiculo(texto)
   return (
-    <div className="relative border-t border-clama-gold/15 bg-clama-night/40 px-6 py-8 md:px-10 md:py-10">
-      <span
-        aria-hidden
-        className="pointer-events-none absolute inset-0"
-        style={{
-          backgroundImage:
-            "radial-gradient(60% 50% at 50% 0%, rgba(240,192,64,0.08), rgba(0,0,0,0) 70%)",
-        }}
-      />
-      <div className="relative mx-auto max-w-xl text-center">
-        <p className="font-sans text-[0.64rem] font-semibold uppercase tracking-[0.22em] text-clama-gold-soft">
-          Sua oração · {dataExtenso}
-        </p>
-        <h4 className="mt-3 font-serif text-2xl text-clama-cream">
-          Para {primeiroNome}
-        </h4>
-        <p className="mt-6 whitespace-pre-line text-left font-serif text-[1.02rem] leading-[1.75] text-clama-cream/90">
-          {texto}
-        </p>
-        <div
-          aria-hidden
-          className="my-7 flex items-center justify-center gap-3"
-        >
-          <span className="h-px w-12 bg-gradient-to-r from-transparent to-clama-gold/30" />
-          <span className="font-sans text-[0.62rem] font-semibold uppercase tracking-[0.28em] text-clama-gold-soft">
-            Amém
-          </span>
-          <span className="h-px w-12 bg-gradient-to-l from-transparent to-clama-gold/30" />
-        </div>
-        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 font-sans text-[0.76rem] text-clama-cream/45">
-          <span>Entregue por e-mail</span>
-          <a
-            href={buildWhatsAppShareUrl(texto)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-full border border-clama-gold/35 px-3 py-1.5 font-semibold text-clama-gold transition-colors hover:bg-clama-gold/10"
-          >
-            Compartilhar
-          </a>
-        </div>
+    <div className="cartao-oracao w-full bg-clama-night">
+      <p className="text-[11.5px] font-semibold uppercase tracking-[.3em] text-clama-gold">
+        Sua oração, {primeiroNome}
+      </p>
+      <div className="txt">
+        {oracao.split(/\n\s*\n/).map((p, i) => (
+          <p key={i} className="whitespace-pre-line">
+            {p}
+          </p>
+        ))}
       </div>
+      {versiculo && <p className="vs whitespace-pre-line">{versiculo}</p>}
+      <p className="mt-6 text-[12.5px] text-clama-ink-mute">Escrita com ajuda de IA a partir das suas palavras.</p>
     </div>
   )
 }

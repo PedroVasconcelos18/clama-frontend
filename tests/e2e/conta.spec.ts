@@ -136,6 +136,7 @@ test("criar conta: link de definir senha no e-mail, entrar e o clamor aparece em
   await page.goto("/conta")
   await expect(page.getByText("1 pedido", { exact: true })).toBeVisible()
   await expect(page.getByText("Trabalho e sustento", { exact: true })).toBeVisible()
+  await expect(page.getByText("Pela paz no meu trabalho.")).toBeVisible() // o texto do clamor (até a purga)
   await page.getByRole("button", { name: /Ver oração/ }).click()
   await expect(page.getByText("Senhor, guarda esta família com o Teu cuidado. Amém.")).toBeVisible()
 })

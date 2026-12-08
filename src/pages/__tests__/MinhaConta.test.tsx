@@ -20,6 +20,7 @@ const PEDIDOS = [
     gratuito: false,
     criadoEm: "2026-11-10T15:00:00Z",
     tema: "luto",
+    clamor: "Minha mãe partiu e a casa ficou em silêncio.",
   },
   {
     id: "aaaaaaaa-0000-0000-0000-000000000002",
@@ -30,6 +31,7 @@ const PEDIDOS = [
     criadoEm: "2026-11-09T15:00:00Z",
     oracaoGerada: "Senhor, ouve.",
     tema: null,
+    clamor: null, // purgado depois de 30 dias
   },
 ]
 
@@ -111,5 +113,27 @@ describe("MinhaConta — histórico", () => {
     expect(screen.queryByRole("tab")).toBeNull()
     expect(screen.queryByText("Novo pedido")).toBeNull()
     expect(screen.getByRole("link", { name: /Fazer um clamor/ })).toHaveAttribute("href", "/")
+  })
+
+  it("mostra o texto do clamor; clamor purgado (null) não deixa 'null' nem bloco vazio", async () => {
+    mockApiFetch({
+      usuario: usuarioFixture,
+      outras: (path) => (path === "/api/conta/pedidos" ? PEDIDOS : []),
+    })
+    const { container } = abrir()
+    expect(await screen.findByText("Minha mãe partiu e a casa ficou em silêncio.")).toBeInTheDocument()
+    expect(screen.getByText("Só você vê esta página.")).toBeInTheDocument()
+    expect(container.querySelectorAll("blockquote")).toHaveLength(1)
+    expect(screen.queryByText(/null/)).toBeNull()
+  })
+
+  it("deslogado vê a prévia da jornada (não é redirecionado) com link para /login", async () => {
+    const spy = mockApiFetch({ outras: () => [] })
+    abrir()
+    expect(await screen.findByRole("heading", { level: 1, name: /Sua jornada/ })).toBeInTheDocument()
+    const link = screen.getByRole("link", { name: /Entrar ou criar conta/ })
+    expect(link.getAttribute("href")).toMatch(/^\/login/)
+    expect(spy.mock.calls.map((c) => c[0])).not.toContain("/api/conta/pedidos")
+    expect(screen.queryByText(/caminho|marco|mural|WhatsApp/i)).toBeNull() // decisão 5
   })
 })
