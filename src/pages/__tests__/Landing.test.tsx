@@ -131,6 +131,12 @@ describe("Landing", () => {
     expect(screen.queryByText(/mural/i)).toBeNull()
   })
 
+  it("tem main#conteudo e o h1 focável", () => {
+    const { container } = renderLanding()
+    expect(container.querySelectorAll("main#conteudo")).toHaveLength(1)
+    expect(screen.getByRole("heading", { level: 1 })).toHaveAttribute("tabindex", "-1")
+  })
+
   it("o CTA do menu rola até o formulário", () => {
     renderLanding()
     fireEvent.click(screen.getByRole("button", { name: /clamar agora/i }))

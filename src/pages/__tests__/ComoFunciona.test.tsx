@@ -13,6 +13,10 @@ vi.mock("@/lib/api/metas", () => ({
   }),
 }))
 
+vi.mock("@/lib/api", () => ({
+  apiFetch: vi.fn().mockResolvedValue([{ id: 1, nome: "Casa Alfa", causa: "Cestas básicas", logoUrl: null }]),
+}))
+
 beforeEach(() => localStorage.clear())
 
 function renderPagina() {
@@ -43,5 +47,20 @@ describe("ComoFunciona", () => {
     for (const proibido of ["intercessor", "Marta", "90%", "WhatsApp"]) {
       expect(texto).not.toContain(proibido)
     }
+  })
+
+  it("traz Lucas 4:18, a regra do ranking de fé, as duas perguntas novas e as instituições", async () => {
+    renderPagina()
+    expect(screen.getByText("Lucas 4:18")).toBeInTheDocument()
+    expect(screen.getByText("Não fazemos ranking de fé.")).toBeInTheDocument()
+    expect(screen.getByText("Meu clamor fica público?")).toBeInTheDocument()
+    expect(screen.getByText("Vou receber muitas mensagens?")).toBeInTheDocument()
+    expect(await screen.findByText("Casa Alfa")).toBeInTheDocument()
+  })
+
+  it("tem um único main#conteudo e o h1 focável", () => {
+    const { container } = renderPagina()
+    expect(container.querySelectorAll("main#conteudo")).toHaveLength(1)
+    expect(screen.getByRole("heading", { level: 1 })).toHaveAttribute("tabindex", "-1")
   })
 })

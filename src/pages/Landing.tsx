@@ -4,6 +4,7 @@ import { StickyNav } from "@/components/clama/StickyNav"
 import { Footer } from "@/components/clama/Footer"
 import { ClamorForm } from "@/components/clama/ClamorForm"
 import { InstituicaoPicker } from "@/components/clama/InstituicaoPicker"
+import { buttonVariants } from "@/components/ui/button"
 import { useScrollToPedido } from "@/hooks/useScrollToPedido"
 import { useIsInView } from "@/hooks/useIsInView"
 import { apiFetch } from "@/lib/api"
@@ -29,15 +30,15 @@ export default function Landing() {
   }, [])
 
   return (
-    <div className="min-h-screen bg-clama-night text-clama-cream">
+    <div className="faixa-noite min-h-screen text-clama-cream">
       <StickyNav onCtaClick={scrollToPedido} showCta={!formVisivel} />
 
-      <main>
-        <section className="px-6 py-14 md:py-20">
+      <main id="conteudo" tabIndex={-1} className="outline-none">
+        <section className="faixa-hero px-6 py-14 md:py-20">
           <div className="mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-2">
             <div className="flex flex-col gap-5">
               <p className="text-xs font-semibold uppercase tracking-[0.3em] text-clama-gold">Pela oração nos achegamos a Ele</p>
-              <h1 className="font-display text-5xl leading-none md:text-7xl">
+              <h1 tabIndex={-1} className="font-display text-5xl leading-none md:text-7xl">
                 Ninguém precisa clamar <em className="text-clama-gold">sozinho</em>.
               </h1>
               <p className="max-w-[34ch] text-lg text-clama-cream/80">
@@ -56,7 +57,7 @@ export default function Landing() {
           </div>
         </section>
 
-        <section className="bg-clama-cream px-6 py-16 text-clama-night">
+        <section className="faixa-creme px-6 py-16">
           <div className="mx-auto max-w-5xl">
             <p className="text-xs font-semibold uppercase tracking-[0.3em] text-clama-gold-soft">Como funciona</p>
             <h2 className="mb-8 font-display text-4xl">Três passos, sem pressa</h2>
@@ -72,7 +73,7 @@ export default function Landing() {
           </div>
         </section>
 
-        <section className="bg-clama-cream px-6 pb-16 text-clama-night">
+        <section className="faixa-creme px-6 pb-16">
           <div className="mx-auto grid max-w-5xl gap-10 md:grid-cols-2">
             <div className="flex flex-col gap-4">
               <p className="text-xs font-semibold uppercase tracking-[0.3em] text-clama-gold-soft">Contribuição</p>
@@ -83,7 +84,7 @@ export default function Landing() {
               </p>
               <Link
                 to="/como-funciona"
-                className="self-start rounded-full bg-clama-night px-6 py-3 font-semibold text-clama-cream hover:bg-clama-night-soft"
+                className={`${buttonVariants({ variant: "noite" })} self-start`}
               >
                 Ver para onde vai
               </Link>
