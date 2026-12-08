@@ -40,7 +40,7 @@ async function servirPosts(page: Page) {
 
 async function entrar(page: Page, rota: string, email: string) {
   await page.goto(rota)
-  await page.getByRole("tab", { name: "Já tenho conta" }).click()
+  if (!rota.includes("/admin")) await page.getByRole("tab", { name: "Já tenho conta" }).click() // /admin/login não tem abas
   const botao = page.getByRole("button", { name: "Entrar" })
   await expect(botao).toBeEnabled() // habilita quando a sessão do boot carregou
   await page.getByLabel("E-mail").fill(email)
@@ -96,6 +96,7 @@ test("3. o cliente entra, volta ao post, curte e descurte", async ({ page }) => 
   await abrirPost(page, POST)
   await curtir(page).click()
   await expect(page).toHaveURL(/\/login\?next=/)
+  await page.getByRole("tab", { name: "Já tenho conta" }).click()
   const botao = page.getByRole("button", { name: "Entrar" })
   await expect(botao).toBeEnabled()
   await page.getByLabel("E-mail").fill(CLIENTE)

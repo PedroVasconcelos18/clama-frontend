@@ -10,6 +10,7 @@ test("fluxo real de login: nenhuma chamada de API sai para origem absoluta", asy
   page.on("request", (r) => requisicoes.push({ url: r.url(), method: r.method() }))
 
   await page.goto(`${BASE}/login`)
+  await page.getByRole("tab", { name: "Já tenho conta" }).click()
   await page.getByLabel(/e-?mail/i).fill(EMAIL)
   await page.getByLabel(/senha/i).first().fill(SENHA)
   await page.getByRole("button", { name: /entrar|login/i }).first().click()
