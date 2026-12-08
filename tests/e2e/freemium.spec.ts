@@ -82,6 +82,7 @@ test("3 e 4: o link tira o token da URL e confirma; a oração vem na tela, a se
   await expect(criada).toBeVisible()
   await criada.getByRole("link", { name: "Entrar" }).click()
   await expect(page).toHaveURL(/\/login$/)
+  await page.getByRole("tab", { name: "Já tenho conta" }).click()
 
   await page.getByLabel("E-mail").fill(PESSOA.email)
   await page.getByLabel("Senha", { exact: true }).fill(NOVA_SENHA)

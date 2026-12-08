@@ -27,6 +27,7 @@ async function entrarNoPainel(page: Page, rota: string, email: string) {
 
 async function entrar(page: Page, rota: string, email: string, senha = SENHA) {
   await page.goto(rota)
+  await page.getByRole("tab", { name: "Já tenho conta" }).click()
   const botao = page.getByRole("button", { name: "Entrar" })
   await expect(botao).toBeEnabled() // habilita quando a sessão do boot carregou
   await page.getByLabel("E-mail").fill(email)
@@ -71,6 +72,7 @@ test("senha errada mostra a mensagem do servidor", async ({ page }) => {
 
 test("esqueci a senha: link do e-mail, token sai da URL, nova senha entra", async ({ page }) => {
   await page.goto("/login")
+  await page.getByRole("tab", { name: "Já tenho conta" }).click()
   await page.getByText("Esqueci minha senha").click()
   await page.locator("#forgot-email").fill(ESQUECI)
   await page.getByRole("button", { name: "Enviar link" }).click()

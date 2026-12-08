@@ -49,7 +49,14 @@ vi.mock("sonner", async () => {
   }
 })
 
-function renderLogin(initialUrl = "/login") {
+/** Abre na aba "Já tenho conta" (a inicial é "Criar conta"), salvo `aba: false`. */
+function renderLogin(initialUrl = "/login", aba = true) {
+  const r = renderLoginBruto(initialUrl)
+  if (aba) fireEvent.click(screen.getByRole("tab", { name: "Já tenho conta" }))
+  return r
+}
+
+function renderLoginBruto(initialUrl: string) {
   return render(
     <MemoryRouter initialEntries={[initialUrl]}>
       <SessaoProvider>
@@ -306,7 +313,17 @@ describe("Login (/login)", () => {
     })
   })
 
-  it("a aba Já tenho conta é a inicial, com login e Esqueci minha senha", () => {
+  it("a aba inicial é Criar conta, a primeira da lista, e há um h1", () => {
+    mockApiFetch({})
+    renderLogin("/login", false)
+    const abas = screen.getAllByRole("tab")
+    expect(abas[0]!.textContent).toBe("Criar conta")
+    expect(abas[0]!.getAttribute("aria-selected")).toBe("true")
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Entre para guardar sua caminhada")
+    expect(screen.getByRole("tabpanel")).toBeTruthy()
+  })
+
+  it("a aba Já tenho conta mostra login e Esqueci minha senha", () => {
     mockApiFetch({})
     renderLogin("/login")
     expect(screen.getByRole("tab", { name: "Já tenho conta" }).getAttribute("aria-selected")).toBe("true")

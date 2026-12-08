@@ -150,7 +150,10 @@ export default function Login() {
   const [error, setError] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [forgotOpen, setForgotOpen] = useState(false)
-  const [aba, setAba] = useState<"entrar" | "criar">("entrar")
+  // "Criar conta" abre primeiro; com flash (já tem conta) abre em "Já tenho conta".
+  const [aba, setAba] = useState<"entrar" | "criar">(() =>
+    (location.state as LoginLocationState | null)?.flashMessage ? "entrar" : "criar",
+  )
 
   // Flash message vinda de outro componente (ex.: LP redirecionando após
   // 409 conta_existente). Lemos UMA VEZ na montagem e limpamos o
@@ -229,18 +232,35 @@ export default function Login() {
   return (
     <div className="flex min-h-screen flex-col bg-clama-night text-clama-cream">
       <StickyNav />
-      <main id="conteudo" tabIndex={-1} className="flex flex-1 items-center justify-center px-4 py-10">
-      <div className="w-full max-w-sm">
-        <div className="text-center mb-8">
-          <h1 className="font-display text-clama-gold text-3xl">Sua conta no Clama</h1>
+      <main
+        id="conteudo"
+        tabIndex={-1}
+        className="mx-auto grid w-full max-w-5xl flex-1 items-start gap-10 px-4 py-12 md:grid-cols-2 md:py-16"
+      >
+        <div className="space-y-5">
+          <p className="text-clama-gold text-xs font-semibold uppercase tracking-widest">
+            Sua conta no Clama
+          </p>
+          <h1
+            tabIndex={-1}
+            className="font-display text-clama-cream text-4xl leading-tight md:text-5xl"
+          >
+            Entre para <em className="text-clama-gold not-italic">guardar sua caminhada</em>
+          </h1>
+          {/* Flash message (one-shot) — vem de outra página via location.state. */}
+          {flashMessage && !error && (
+            <PastoralAlert variant="info">{flashMessage}</PastoralAlert>
+          )}
+          <ul className="space-y-2 text-clama-cream/80">
+            <li>Guarde suas orações em um só lugar, em Sua jornada</li>
+            <li>Veja a situação de cada pedido que você fez</li>
+            <li>Receba a oração também por e-mail</li>
+            <li>Veja e apague seus comentários do blog</li>
+          </ul>
+          <p className="text-clama-cream/60 text-sm">
+            Para fazer um clamor e receber a oração, você não precisa de conta.
+          </p>
         </div>
-
-        {/* Flash message (one-shot) — vem de outra página via location.state. */}
-        {flashMessage && !error && (
-          <PastoralAlert variant="info" className="mb-4">
-            {flashMessage}
-          </PastoralAlert>
-        )}
 
         {/* Login Card */}
         <div className="bg-clama-night-deep border border-clama-gold/20 rounded-clama-card p-6">
@@ -251,14 +271,16 @@ export default function Login() {
           >
             {(
               [
-                ["entrar", "Já tenho conta"],
                 ["criar", "Criar conta"],
+                ["entrar", "Já tenho conta"],
               ] as const
             ).map(([id, rotulo]) => (
               <button
                 key={id}
+                id={`tab-${id}`}
                 type="button"
                 role="tab"
+                aria-controls="painel-auth"
                 aria-selected={aba === id}
                 onClick={() => setAba(id)}
                 className={cn(
@@ -272,6 +294,7 @@ export default function Login() {
               </button>
             ))}
           </div>
+          <div id="painel-auth" role="tabpanel" aria-labelledby={`tab-${aba}`}>
           {aba === "criar" ? (
             <CriarConta />
           ) : (
@@ -348,23 +371,15 @@ export default function Login() {
               </Button>
             </form>
           )}
+          </div>
         </div>
 
-        <ul className="mt-6 space-y-2 text-clama-cream/70 text-sm">
-          <li>Acompanhe seus clamores e releia as orações que recebeu</li>
-          <li>Guarde suas orações em um só lugar</li>
-        </ul>
-        <p className="text-center text-clama-cream/40 text-xs mt-6">
-          Para fazer um clamor e receber a oração, você não precisa de conta.
-        </p>
-      </div>
-
+      </main>
       <ForgotPasswordModal
         open={forgotOpen}
         onOpenChange={setForgotOpen}
         defaultEmail={emailValue ?? ""}
       />
-      </main>
       <Footer />
     </div>
   )
