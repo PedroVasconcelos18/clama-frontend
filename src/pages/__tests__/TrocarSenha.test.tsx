@@ -111,7 +111,7 @@ describe("TrocarSenha (/trocar-senha)", () => {
 
     await waitFor(() => {
       expect(navigateMock).toHaveBeenCalledWith(
-        `/login?next=${encodeURIComponent("/trocar-senha")}`,
+        `/login?aba=entrar&next=${encodeURIComponent("/trocar-senha")}`,
         { replace: true },
       )
     })

@@ -87,7 +87,8 @@ test("esqueci a senha: link do e-mail, token sai da URL, nova senha entra", asyn
   await page.getByLabel("Nova senha", { exact: true }).fill(NOVA_SENHA)
   await page.getByLabel("Confirmar nova senha").fill(NOVA_SENHA)
   await page.getByRole("button", { name: "Redefinir senha" }).click()
-  await expect(page).toHaveURL(/\/login$/)
+  await expect(page).toHaveURL(/\/login\?aba=entrar$/)
+  await expect(page.getByRole("tab", { name: "Já tenho conta" })).toHaveAttribute("aria-selected", "true")
 
   // o mesmo link não vale duas vezes
   const outra = await page.request.post("/api/auth/redefinicao-de-senha", {
@@ -119,7 +120,7 @@ test("criar conta: link de definir senha no e-mail, entrar e o clamor aparece em
   await page.getByLabel("Nova senha", { exact: true }).fill(NOVA_SENHA)
   await page.getByLabel("Confirmar nova senha").fill(NOVA_SENHA)
   await page.getByRole("button", { name: "Definir senha" }).click()
-  await expect(page).toHaveURL(/\/login$/)
+  await expect(page).toHaveURL(/\/login\?aba=entrar$/)
 
   await entrar(page, "/login", email, NOVA_SENHA)
   await expect(page).toHaveURL(/\/conta$/)

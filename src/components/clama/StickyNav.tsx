@@ -101,8 +101,9 @@ export function StickyNav({ onCtaClick, showCta = true, onAfterLogout }: StickyN
                 <button
                   type="button"
                   onClick={handleLogout}
+                  // Abaixo de sm some para o CTA caber em 360px; o Sair segue em /conta.
                   className={cn(
-                    "min-h-[42px] rounded-full px-3 text-[14px] text-clama-ink-mute hover:text-clama-gold-pale",
+                    "hidden min-h-[42px] rounded-full px-3 text-[14px] text-clama-ink-mute hover:text-clama-gold-pale sm:inline-block",
                     foco,
                   )}
                 >
@@ -111,7 +112,7 @@ export function StickyNav({ onCtaClick, showCta = true, onAfterLogout }: StickyN
               </>
             ) : (
               <Link
-                to="/login"
+                to="/login?aba=entrar"
                 className={cn(
                   "inline-flex min-h-[42px] items-center rounded-full px-3 text-[14.5px] font-medium text-clama-ink-soft hover:text-clama-gold-pale",
                   foco,
@@ -126,7 +127,7 @@ export function StickyNav({ onCtaClick, showCta = true, onAfterLogout }: StickyN
               aria-hidden={!showCta}
               tabIndex={showCta ? 0 : -1}
               className={cn(
-                "min-h-[42px] rounded-full border-[1.5px] border-transparent bg-clama-gold px-[18px] text-[14px] font-semibold text-clama-night transition-colors hover:bg-clama-gold-pale",
+                "min-h-[42px] whitespace-nowrap rounded-full border-[1.5px] border-transparent bg-clama-gold px-[18px] text-[14px] font-semibold text-clama-night transition-colors hover:bg-clama-gold-pale",
                 foco,
                 !showCta && "opacity-0 pointer-events-none",
               )}

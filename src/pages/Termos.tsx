@@ -11,7 +11,7 @@ export default function Termos() {
       <StickyNav />
 
       {/* Content */}
-      <main className="max-w-prose mx-auto px-4 py-12">
+      <main id="conteudo" tabIndex={-1} className="max-w-prose mx-auto px-4 py-12 outline-none">
         <article className="prose prose-lg">
           {/* Header */}
           <div className="text-center mb-12">

@@ -45,7 +45,7 @@ export default function TrocarSenha() {
       const fullPath = `/trocar-senha${
         searchParams.toString() ? `?${searchParams.toString()}` : ""
       }`
-      navigate(`/login?next=${encodeURIComponent(fullPath)}`, { replace: true })
+      navigate(`/login?aba=entrar&next=${encodeURIComponent(fullPath)}`, { replace: true })
     }
   }, [usuario, carregando, navigate, searchParams])
 
@@ -78,7 +78,7 @@ export default function TrocarSenha() {
   }
 
   return (
-    <div className="min-h-screen bg-clama-night flex items-center justify-center px-4">
+    <main id="conteudo" tabIndex={-1} className="min-h-screen bg-clama-night flex items-center justify-center px-4 outline-none">
       <div className="w-full max-w-sm">
         {/* Logo */}
         <div className="text-center mb-8">
@@ -182,6 +182,6 @@ export default function TrocarSenha() {
           Sua nova senha deve ter pelo menos 8 caracteres.
         </p>
       </div>
-    </div>
+    </main>
   )
 }

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import { Lock, X } from "lucide-react"
+import { toast } from "sonner"
 
 import { useSessao } from "@/contexts/SessaoContext"
 import { useApi } from "@/hooks/useApi"
@@ -10,7 +11,7 @@ import { PastoralAlert } from "@/components/utility/PastoralAlert"
 import { ComentariosDoBlog } from "@/components/clama/ComentariosDoBlog"
 import { StickyNav } from "@/components/clama/StickyNav"
 import { Footer } from "@/components/clama/Footer"
-import { buildWhatsAppShareUrl } from "@/components/clama/WhatsAppShareButton"
+import { buildWhatsAppShareUrl } from "@/lib/whatsapp"
 import { buttonVariants } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { separarVersiculo } from "@/lib/oracao"
@@ -31,11 +32,18 @@ const cartao = "flex flex-col gap-3 rounded-[20px] border border-clama-line-crea
 
 export default function MinhaConta() {
   const navigate = useNavigate()
-  const { usuario, carregando } = useSessao()
+  const { usuario, carregando, logout } = useSessao()
 
   const handleAfterLogout = useCallback(() => {
     navigate("/", { replace: true })
   }, [navigate])
+
+  // No celular o cabeçalho esconde o "Sair" (falta espaço em 360px); aqui ele continua à mão.
+  const sair = async () => {
+    await logout()
+    toast.success("Até logo. Que sua paz seja preservada.")
+    handleAfterLogout()
+  }
 
   const primeiroNome = usuario?.nomeCompleto?.split(" ")[0] || "amada"
 
@@ -60,9 +68,18 @@ export default function MinhaConta() {
                   Só você vê esta página.
                 </p>
               </div>
-              <Link to="/" className={buttonVariants({ variant: "noite", size: null })}>
-                Fazer um clamor
-              </Link>
+              <div className="flex flex-wrap items-center gap-2">
+                <Link to="/" className={buttonVariants({ variant: "noite", size: null })}>
+                  Fazer um clamor
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => void sair()}
+                  className={cn(buttonVariants({ variant: "texto", size: null }), "text-clama-on-cream-soft sm:hidden")}
+                >
+                  Sair
+                </button>
+              </div>
             </div>
             <Historico primeiroNome={primeiroNome} />
             <ComentariosDoBlog />
@@ -110,7 +127,7 @@ function JornadaPrevia() {
         <li className={cartao}>
           <h2 className="font-display text-[23px]">Só você vê</h2>
           <p className="text-[15px] text-clama-on-cream-soft">
-            Nada desta página aparece para outras pessoas.
+            Seu clamor não é publicado. Esta página é só sua.
           </p>
         </li>
       </ul>
@@ -350,7 +367,10 @@ function PedidoCard({
       </div>
 
       {pedido.clamor && (
-        <blockquote className="max-h-[9.8em] overflow-auto whitespace-pre-line border-l-2 border-clama-gold-soft pl-3.5 font-verse text-[19px] italic leading-[1.4] text-clama-on-cream-soft">
+        <blockquote
+          tabIndex={0}
+          aria-label="Seu clamor"
+          className="max-h-[9.8em] overflow-auto whitespace-pre-line border-l-2 border-clama-gold-soft pl-3.5 font-verse text-[19px] italic leading-[1.4] text-clama-on-cream-soft">
           {pedido.clamor}
         </blockquote>
       )}

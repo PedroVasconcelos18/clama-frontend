@@ -16,7 +16,7 @@ import {
 import { StickyNav } from "@/components/clama/StickyNav";
 import { Footer } from "@/components/clama/Footer";
 import { ConviteDeSenha } from "@/components/clama/ConviteDeSenha";
-import { buildWhatsAppShareUrl } from "@/components/clama/WhatsAppShareButton";
+import { buildWhatsAppShareUrl } from "@/lib/whatsapp";
 import { Etapas } from "@/components/clama/Etapas";
 import { Button, buttonVariants } from "@/components/ui/button";
 import PastoralAlert from "@/components/utility/PastoralAlert";
@@ -24,8 +24,8 @@ import LoadingSpinner from "@/components/utility/LoadingSpinner";
 
 const MSG_PREPARANDO =
   "Estamos escrevendo sua oração com ajuda de IA, a partir das suas palavras. Ela também chega no seu e-mail. Pode fechar esta página, nada se perde.";
-// Enquanto a oração não chega (sem status ainda = carregando).
-const EM_ORACAO: (StatusPedido | undefined)[] = [undefined, "PAGO", "GERANDO_ORACAO", "ORACAO_GERADA", "AGUARDANDO_NOVA_TENTATIVA"];
+// Enquanto a oração não chega. Sem status ainda é só o carregando (não sabemos se é Pix).
+const EM_ORACAO: (StatusPedido | undefined)[] = ["PAGO", "GERANDO_ORACAO", "ORACAO_GERADA", "AGUARDANDO_NOVA_TENTATIVA"];
 const linha = cn(buttonVariants({ variant: "linha", size: null }));
 const texto = cn(buttonVariants({ variant: "texto", size: null }));
 const badge = "inline-flex items-center rounded-full border px-[13px] py-1.5 text-[11.5px] font-semibold uppercase tracking-[.14em]";
@@ -285,6 +285,8 @@ export default function Confirmacao() {
                   Voltar para o início
                 </Link>
               </>
+            ) : isLoading ? (
+              <LoadingSpinner size={32} className="py-20" />
             ) : (
               <>
                 {(emOracao || entregue) && (

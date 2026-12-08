@@ -361,7 +361,10 @@ function EntregaForm({ rascunho }: { rascunho: Rascunho }) {
                   {tema.rotulo}
                 </span>
               )}
-              <blockquote className="m-0 max-h-[9.8em] overflow-auto whitespace-pre-wrap border-l-2 border-clama-gold-soft pl-3.5 font-verse text-[19px] italic leading-[1.4] text-clama-on-cream-soft">
+              <blockquote
+                tabIndex={0}
+                aria-label="Seu clamor"
+                className="m-0 max-h-[9.8em] overflow-auto whitespace-pre-wrap border-l-2 border-clama-gold-soft pl-3.5 font-verse text-[19px] italic leading-[1.4] text-clama-on-cream-soft">
                 {rascunho.texto}
               </blockquote>
               <Link

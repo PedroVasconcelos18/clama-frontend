@@ -51,7 +51,7 @@ describe("ComoFunciona", () => {
 
   it("traz Lucas 4:18, a regra do ranking de fé, as duas perguntas novas e as instituições", async () => {
     renderPagina()
-    expect(screen.getByText("Lucas 4:18")).toBeInTheDocument()
+    expect(screen.getByText("Lucas 4:18 (ARA)")).toBeInTheDocument()
     expect(screen.getByText("Não fazemos ranking de fé.")).toBeInTheDocument()
     expect(screen.getByText("Meu clamor fica público?")).toBeInTheDocument()
     expect(screen.getByText("Vou receber muitas mensagens?")).toBeInTheDocument()

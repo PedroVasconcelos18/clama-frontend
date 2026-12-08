@@ -51,6 +51,7 @@ describe("useApi", () => {
     })
     expect(result.current.sessao.usuario).toBeNull()
     expect(result.current.loc.pathname).toBe("/login")
+    expect(result.current.loc.search).toBe("?aba=entrar")
     expect(toast.error).toHaveBeenCalledWith("Sua sessão expirou. Faça login pra continuar.")
   })
 

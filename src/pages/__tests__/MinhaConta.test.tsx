@@ -129,6 +129,18 @@ describe("MinhaConta — histórico", () => {
     expect(screen.queryByText(/null/)).toBeNull()
   })
 
+  it("no celular o Sair do cabeçalho some; a jornada tem o próprio Sair (sm:hidden) que encerra a sessão", async () => {
+    const spy = mockApiFetch({
+      usuario: usuarioFixture,
+      outras: (path) => (path === "/api/conta/pedidos" ? PEDIDOS : path === "/api/auth/logout" ? {} : []),
+    })
+    abrir()
+    const sair = await screen.findByRole("button", { name: "Sair" })
+    expect(sair.className).toContain("sm:hidden")
+    await userEvent.click(sair)
+    await waitFor(() => expect(spy.mock.calls.some(([p]) => p === "/api/auth/logout")).toBe(true))
+  })
+
   it("deslogado vê a prévia da jornada (não é redirecionado) com link para /login", async () => {
     const spy = mockApiFetch({ outras: () => [] })
     abrir()

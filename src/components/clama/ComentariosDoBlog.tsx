@@ -19,6 +19,7 @@ type Comentario = components["schemas"]["DaConta"];
 /**
  * "Seus comentários no blog" (`/api/conta/comentarios`): lista e apagar com confirmação.
  * Quem nunca comentou não vê a seção; se a primeira carga falhar, ela também some (não é o foco da tela).
+ * Visual de cartão creme: o único lugar que a usa é Sua jornada (faixa creme).
  */
 export function ComentariosDoBlog() {
   const { fetchApi } = useApi();
@@ -67,27 +68,27 @@ export function ComentariosDoBlog() {
 
   return (
     <section
-      className="mt-8 rounded-2xl border border-clama-gold/15 bg-clama-night-deep px-5 py-4"
+      className="mt-8 rounded-[20px] border border-clama-line-cream bg-white/60 px-5 py-4"
       aria-label="Seus comentários no blog"
     >
-      <h2 className="font-sans text-[0.68rem] font-semibold uppercase tracking-[0.2em] text-clama-gold-soft">
+      <h2 className="font-sans text-[0.68rem] font-semibold uppercase tracking-[0.2em] text-clama-gold-deep">
         Seus comentários no blog
       </h2>
-      <ul className="mt-3 divide-y divide-clama-gold/10">
+      <ul className="mt-3 divide-y divide-clama-line-cream">
         {itens.map((c) => (
           <li
             key={c.id}
             className="flex items-start justify-between gap-4 py-3"
           >
             <div className="min-w-0">
-              <p className="break-words text-sm text-clama-cream">
+              <p className="break-words text-sm text-clama-on-cream">
                 {c.conteudo}
               </p>
-              <p className="mt-1 text-xs text-clama-cream/50">
+              <p className="mt-1 text-xs text-clama-on-cream-mute">
                 {c.postUrl ? (
                   <a
                     href={c.postUrl}
-                    className="text-clama-gold hover:underline"
+                    className="text-clama-gold-deep underline-offset-4 hover:underline"
                   >
                     {c.postTitulo || c.postSlug}
                   </a>

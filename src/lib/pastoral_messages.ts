@@ -117,10 +117,6 @@ export const MSG_CONFIRMACAO_WHATSAPP =
 export const MSG_GERANDO_ORACAO =
   "Estamos preparando sua oração com cuidado.";
 
-/** Mensagem quando enviada (email) */
-export const MSG_ORACAO_ENVIADA_EMAIL =
-  "Sua oração já está aí! Confira seu e-mail.";
-
 /** Mensagem quando enviada (WhatsApp) */
 export const MSG_ORACAO_ENVIADA_WHATSAPP =
   "Sua oração já está aí! Confira seu WhatsApp.";

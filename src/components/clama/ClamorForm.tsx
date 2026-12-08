@@ -70,7 +70,7 @@ export function ClamorForm() {
           </button>
         ))}
       </div>
-      <p id="guia" className="min-h-[52px] font-verse text-[18.5px] italic leading-[1.38] text-clama-gold-pale">
+      <p id="guia" className="min-h-[78px] sm:min-h-[52px] font-verse text-[18.5px] italic leading-[1.38] text-clama-gold-pale">
         {guia}
       </p>
       <textarea

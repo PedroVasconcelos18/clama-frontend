@@ -323,6 +323,31 @@ describe("Login (/login)", () => {
     expect(screen.getByRole("tabpanel")).toBeTruthy()
   })
 
+  it("com ?aba=entrar abre direto em Já tenho conta", () => {
+    mockApiFetch({})
+    renderLogin("/login?aba=entrar", false)
+    expect(screen.getByRole("tab", { name: "Já tenho conta" }).getAttribute("aria-selected")).toBe("true")
+    expect(screen.getByLabelText("Senha")).toBeTruthy()
+  })
+
+  it("com state.aba=entrar também abre em Já tenho conta", () => {
+    mockApiFetch({})
+    render(
+      <MemoryRouter initialEntries={[{ pathname: "/login", state: { aba: "entrar" } }]}>
+        <SessaoProvider>
+          <Login />
+        </SessaoProvider>
+      </MemoryRouter>,
+    )
+    expect(screen.getByRole("tab", { name: "Já tenho conta" }).getAttribute("aria-selected")).toBe("true")
+  })
+
+  it("a prévia da jornada (?next=/conta) continua abrindo em Criar conta", () => {
+    mockApiFetch({})
+    renderLogin("/login?next=%2Fconta", false)
+    expect(screen.getByRole("tab", { name: "Criar conta" }).getAttribute("aria-selected")).toBe("true")
+  })
+
   it("a aba Já tenho conta mostra login e Esqueci minha senha", () => {
     mockApiFetch({})
     renderLogin("/login")

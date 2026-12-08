@@ -47,7 +47,7 @@ export function ConviteDeSenha({ tokenDeSenha, jaTemConta = false }: { tokenDeSe
       {criada ? (
         <p className="font-sans text-[#444] text-[0.95rem]">
           Senha criada — agora é só entrar.{" "}
-          <Link to="/login" className="underline font-semibold">
+          <Link to="/login?aba=entrar" className="underline font-semibold">
             Entrar
           </Link>
         </p>
@@ -80,7 +80,7 @@ export function ConviteDeSenha({ tokenDeSenha, jaTemConta = false }: { tokenDeSe
       ) : jaTemConta ? (
         <p className="font-sans text-[#666] text-[0.95rem]">
           Se você já tem senha no Clama, entre para guardar esta oração.{" "}
-          <Link to="/login" className="underline font-semibold">
+          <Link to="/login?aba=entrar" className="underline font-semibold">
             Entrar
           </Link>
         </p>

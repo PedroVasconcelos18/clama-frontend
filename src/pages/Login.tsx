@@ -34,6 +34,8 @@ interface LoginLocationState {
   flashMessage?: string
   /** Override de `next` quando o redirect veio de `location.state` (ex.: LP /). */
   next?: string
+  /** "entrar" abre direto na aba "Já tenho conta" (o mesmo que `?aba=entrar`). */
+  aba?: "entrar"
 }
 
 const MSG_GENERICA = "Algo não saiu como o esperado. Tente novamente."
@@ -125,8 +127,9 @@ function CriarConta() {
       />
       <Button
         type="submit"
+        variant="ouro"
         disabled={enviando || !token}
-        className="w-full h-10 mt-2"
+        className="w-full mt-2"
       >
         {enviando ? (
           <>
@@ -150,10 +153,13 @@ export default function Login() {
   const [error, setError] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [forgotOpen, setForgotOpen] = useState(false)
-  // "Criar conta" abre primeiro; com flash (já tem conta) abre em "Já tenho conta".
-  const [aba, setAba] = useState<"entrar" | "criar">(() =>
-    (location.state as LoginLocationState | null)?.flashMessage ? "entrar" : "criar",
-  )
+  // "Criar conta" abre primeiro; quem já tem conta (flash, `?aba=entrar` ou state.aba) abre em "Já tenho conta".
+  const [aba, setAba] = useState<"entrar" | "criar">(() => {
+    const st = location.state as LoginLocationState | null
+    return st?.flashMessage || st?.aba === "entrar" || searchParams.get("aba") === "entrar"
+      ? "entrar"
+      : "criar"
+  })
 
   // Flash message vinda de outro componente (ex.: LP redirecionando após
   // 409 conta_existente). Lemos UMA VEZ na montagem e limpamos o
@@ -254,7 +260,6 @@ export default function Login() {
           <ul className="space-y-2 text-clama-cream/80">
             <li>Guarde suas orações em um só lugar, em Sua jornada</li>
             <li>Veja a situação de cada pedido que você fez</li>
-            <li>Receba a oração também por e-mail</li>
             <li>Veja e apague seus comentários do blog</li>
           </ul>
           <p className="text-clama-cream/60 text-sm">
@@ -357,8 +362,9 @@ export default function Login() {
 
               <Button
                 type="submit"
+                variant="ouro"
                 disabled={isSubmitting || carregando}
-                className="w-full h-10 mt-2"
+                className="w-full mt-2"
               >
                 {isSubmitting ? (
                   <>

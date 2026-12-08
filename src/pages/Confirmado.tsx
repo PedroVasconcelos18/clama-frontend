@@ -86,8 +86,8 @@ export default function Confirmado() {
         Pode fechar esta página, nada se perde.
       </p>
       <VerseCard
-        verse="O Espírito do Senhor está sobre mim, porque me ungiu para evangelizar os pobres. Enviou-me para proclamar libertação aos cativos."
-        reference="Lucas 4:18"
+        verse="O Espírito do Senhor está sobre mim, pelo que me ungiu para evangelizar os pobres; enviou-me para proclamar libertação aos cativos."
+        reference="Lucas 4:18 (ARA)"
       />
       <Link to={`/confirmacao?pedido_id=${pedidoId}`} className={cn(buttonVariants({ variant: "ouro", size: null }))}>
         Acompanhar minha oração

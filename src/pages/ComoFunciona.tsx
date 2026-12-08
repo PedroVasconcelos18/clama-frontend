@@ -15,7 +15,7 @@ const PASSOS = [
   },
   {
     t: "Sua oração é escrita com ajuda de IA a partir das suas palavras",
-    d: "Você recebe a oração na tela e, se quiser, também por e-mail.",
+    d: "Você recebe a oração na tela e também no seu e-mail.",
   },
   {
     t: "Com uma conta, você guarda suas orações",
@@ -27,7 +27,7 @@ const NAO_FAZ = [
   ["Não prometemos cura, dinheiro ou milagre.", "Nenhuma oração aqui vem com garantia de resultado."],
   ["Não substituímos tratamento.", "Oração caminha junto com médicos, psicólogos e redes de apoio, nunca no lugar deles."],
   ["Não ligamos contribuição a bênção.", "Quem contribui e quem não pode contribuir recebe a mesma oração."],
-  ["Não fazemos ranking de fé.", "Não há pontuação nem comparação entre pessoas. Sua jornada é só sua, sem placar nem comparação."],
+  ["Não fazemos ranking de fé.", "Não há pontuação nem comparação entre pessoas. Sua jornada é só sua, sem placar."],
   ["Não escondemos quem escreve.", "A oração é escrita com ajuda de inteligência artificial a partir das suas palavras."],
 ]
 
@@ -50,7 +50,7 @@ const FAQ = [
   ],
   [
     "Vou receber muitas mensagens?",
-    "Não. Você só recebe os e-mails do seu pedido: a confirmação, a oração e o que for da sua conta.",
+    "Não. Você só recebe os e-mails do seu pedido: a confirmação, a oração e, se você criar conta, o link de acesso.",
   ],
   [
     "E se eu estiver em crise?",
@@ -93,10 +93,10 @@ export default function ComoFunciona() {
             </div>
             <figure className="m-0">
               <blockquote className="font-verse text-2xl italic text-clama-cream/90">
-                “O Espírito do Senhor está sobre mim, porque me ungiu para evangelizar os pobres. Enviou-me para proclamar
+                “O Espírito do Senhor está sobre mim, pelo que me ungiu para evangelizar os pobres; enviou-me para proclamar
                 libertação aos cativos.”
               </blockquote>
-              <figcaption className="mt-1 text-sm text-clama-gold">Lucas 4:18</figcaption>
+              <figcaption className="mt-1 text-sm text-clama-gold">Lucas 4:18 (ARA)</figcaption>
             </figure>
           </div>
         </section>

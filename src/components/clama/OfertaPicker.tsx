@@ -24,7 +24,7 @@ export function OfertaPicker({ value, onChange }: { value: string; onChange: (id
           <span className={cn("font-display leading-[1.1]", o.valorCentavos === 0 || o.valorCentavos === null ? "text-[21px]" : "text-[28px]")}>
             {o.rotulo}
           </span>
-          <span className="text-[12.5px] leading-[1.35] text-clama-on-cream-mute">{o.descricao}</span>
+          {o.descricao && <span className="text-[12.5px] leading-[1.35] text-clama-on-cream-mute">{o.descricao}</span>}
         </button>
       ))}
     </div>

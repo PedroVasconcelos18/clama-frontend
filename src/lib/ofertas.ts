@@ -1,22 +1,20 @@
 // Valores sugeridos fixos (decisão 5 da Onda 1), na ordem do protótipo. valorCentavos: null = livre, 0 = gratuito.
-// Descrições neutras: a oração é a mesma com ou sem contribuição.
+// Só o Gratuito tem descrição; o "Dê conforme o que o coração manda" fica no parágrafo acima dos cartões.
 export type Oferta = {
   id: string
   nome?: string
   rotulo: string
-  descricao: string
+  descricao?: string
   valorCentavos: number | null
   destaque?: boolean
 }
 
-const PAGA = "Dê conforme o que o coração manda"
-
 export const OFERTAS: Oferta[] = [
-  { id: "r12", nome: "Partilha", rotulo: "R$ 12", descricao: PAGA, valorCentavos: 1200 },
-  { id: "r25", rotulo: "R$ 25", descricao: PAGA, valorCentavos: 2500, destaque: true },
-  { id: "r50", nome: "Aliança", rotulo: "R$ 50", descricao: PAGA, valorCentavos: 5000 },
+  { id: "r12", nome: "Partilha", rotulo: "R$ 12", valorCentavos: 1200 },
+  { id: "r25", rotulo: "R$ 25", valorCentavos: 2500, destaque: true },
+  { id: "r50", nome: "Aliança", rotulo: "R$ 50", valorCentavos: 5000 },
   { id: "gratuito", rotulo: "Gratuito", descricao: "Receba sua oração sem custo", valorCentavos: 0 },
-  { id: "livre", rotulo: "Livre", descricao: PAGA, valorCentavos: null },
+  { id: "livre", rotulo: "Livre", valorCentavos: null },
 ]
 
 /** Já marcada ao abrir a entrega (decisão 1): R$ 25; sem ela, a primeira paga de valor fixo. */

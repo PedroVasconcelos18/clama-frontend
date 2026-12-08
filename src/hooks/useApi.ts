@@ -38,7 +38,7 @@ export function useApi() {
           if (err.httpStatus === 401) {
             if (expirar()) {
               toast.error(getSessionExpiredError())
-              navigate(pathnameRef.current.startsWith("/admin") ? "/admin/login" : "/login", {
+              navigate(pathnameRef.current.startsWith("/admin") ? "/admin/login" : "/login?aba=entrar", {
                 replace: true,
               })
             }

@@ -69,6 +69,18 @@ describe("Confirmacao", () => {
     expect(chamadas("POST", `/api/pedidos/${ID}/pix`)).toBe(1)
   })
 
+  it("antes do primeiro status: só o carregando, sem 'Seu clamor foi recebido' nem arco", async () => {
+    let soltar: (v: unknown) => void = () => {}
+    spy.mockImplementation(() => new Promise((r) => (soltar = r)) as never)
+    const { container } = abrir()
+    expect(screen.getByRole("status")).toBeInTheDocument()
+    expect(screen.queryByRole("heading", { level: 1 })).not.toBeInTheDocument()
+    expect(screen.queryByText(/Seu clamor foi recebido/)).not.toBeInTheDocument()
+    expect(container.querySelector(".arco")).toBeNull()
+    await act(async () => soltar({ ...status }))
+    expect(await screen.findByText("Quase lá — pague com Pix")).toBeInTheDocument()
+  })
+
   it("pedido pago nao pede Pix e mostra que a oracao esta a caminho", async () => {
     status.status = "PAGO"
     abrir()
@@ -297,7 +309,7 @@ describe("Confirmacao", () => {
       await userEvent.type(await screen.findByLabelText("Crie uma senha"), "senha-forte-123")
       await userEvent.click(screen.getByRole("button", { name: "Criar senha" }))
       expect(await screen.findByText("Senha criada — agora é só entrar.")).toBeInTheDocument()
-      expect(screen.getByRole("link", { name: /entrar/i })).toHaveAttribute("href", "/login")
+      expect(screen.getByRole("link", { name: /entrar/i })).toHaveAttribute("href", "/login?aba=entrar")
       const chamada = spy.mock.calls.find(([p]) => p === "/api/auth/redefinicao-de-senha")!
       expect(JSON.parse((chamada[1] as RequestInit).body as string)).toEqual({
         token: "tk-tela",
@@ -330,7 +342,7 @@ describe("Confirmacao", () => {
       enviada()
       abrir(`?pedido_id=${ID}`, { tokenDeSenha: null })
       expect(await screen.findByText("Se você já tem senha no Clama, entre para guardar esta oração.")).toBeInTheDocument()
-      expect(screen.getByRole("link", { name: /entrar/i })).toHaveAttribute("href", "/login")
+      expect(screen.getByRole("link", { name: /entrar/i })).toHaveAttribute("href", "/login?aba=entrar")
       expect(screen.queryByText(/link para criar a sua/)).not.toBeInTheDocument()
     })
 

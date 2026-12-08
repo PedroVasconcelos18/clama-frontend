@@ -76,7 +76,7 @@ describe("RedefinirSenha / DefinirSenha", () => {
     await waitFor(() => expect(botao().disabled).toBe(false))
     preencher()
     fireEvent.click(botao())
-    await waitFor(() => expect(navigateMock).toHaveBeenCalledWith("/login", { replace: true }))
+    await waitFor(() => expect(navigateMock).toHaveBeenCalledWith("/login?aba=entrar", { replace: true }))
     expect(toastSuccessMock).toHaveBeenCalled()
     expect(spy).toHaveBeenCalledWith(
       "/api/auth/redefinicao-de-senha",

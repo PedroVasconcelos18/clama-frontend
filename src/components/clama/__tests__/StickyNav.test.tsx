@@ -78,7 +78,7 @@ describe("StickyNav", () => {
 
   it("anônimo vê 'Entrar'; logado vê a inicial e 'Sua jornada'", async () => {
     renderNav();
-    expect(screen.getByRole("link", { name: "Entrar" })).toHaveAttribute("href", "/login");
+    expect(screen.getByRole("link", { name: "Entrar" })).toHaveAttribute("href", "/login?aba=entrar");
     cleanup();
     vi.spyOn(sessao, "useSessao").mockReturnValue({
       usuario: { nomeCompleto: "maria silva" },
