@@ -11,7 +11,7 @@ import { buscarMetas } from "@/lib/api/metas"
 const PASSOS = [
   {
     t: "Você clama",
-    d: "Escreve com suas palavras, escolhe um tema se ajudar, a instituição que quer apoiar e se quer contribuir. Não precisa de conta.",
+    d: "Escreve com suas palavras e escolhe um tema, se ajudar. Se quiser contribuir, escolhe também a instituição que recebe parte do valor. Não precisa de conta.",
   },
   {
     t: "Sua oração é escrita com ajuda de IA a partir das suas palavras",
@@ -50,7 +50,7 @@ const FAQ = [
   ],
   [
     "Vou receber muitas mensagens?",
-    "Não. Você só recebe os e-mails do seu pedido: a confirmação, a oração e, se você criar conta, o link de acesso.",
+    "Não. Você só recebe os e-mails do seu pedido: a oração, com o link para criar sua senha se for a primeira vez. Na oração gratuita sem conta, antes dela chega um e-mail para confirmar o pedido. Se você escolheu contribuir e o Pix não cair em 30 minutos, mandamos um lembrete com o link do pagamento.",
   ],
   [
     "E se eu estiver em crise?",

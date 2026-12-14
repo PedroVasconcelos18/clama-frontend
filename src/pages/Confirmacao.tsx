@@ -34,6 +34,12 @@ const POLL_INTERVAL_MS = 5000;
 const MAX_POLL_ATTEMPTS = 180;
 const TERMINAIS: (StatusPedido | undefined)[] = ["ENVIADA", "ERRO", "CONFIRMACAO_EXPIRADA"];
 const MAX_INTERVALO_MS = 60_000;
+// Com a oração na tela, o que dizer do e-mail.
+const SOBRE_O_EMAIL: Partial<Record<StatusPedido, string>> = {
+  ENVIADA: "Ela também chegou no seu e-mail.",
+  ORACAO_GERADA: "Ela também está a caminho do seu e-mail.",
+  ERRO: "O e-mail não saiu desta vez, mas sua oração está aqui. Já fomos avisados e vamos reenviar.",
+};
 const FALHAS_PARA_AVISAR = 3;
 
 interface StatusInfo {
@@ -256,9 +262,10 @@ export default function Confirmacao() {
 
   // O nome vem do state da Entrega ou da sessão; só o primeiro.
   const primeiroNome = (estadoNome ?? usuario?.nomeCompleto ?? "").trim().split(/\s+/)[0];
-  const entregue = status === "ENVIADA" && !!oracaoGerada;
+  // A oração existe (gerada, enviada ou com falha no e-mail): ela vence qualquer outro aviso.
+  const entregue = !!oracaoGerada;
   const emOracao = EM_ORACAO.includes(status);
-  const { oracao, versiculo } = separarVersiculo(oracaoGerada);
+  const { oracao, nota, versiculo } = separarVersiculo(oracaoGerada);
 
   return (
     <div className="faixa-noite min-h-screen text-clama-cream">
@@ -329,6 +336,16 @@ export default function Confirmacao() {
                           </p>
                         ))}
                       </div>
+                      {nota && (
+                        <aside className="nota">
+                          <p className="rotulo">Uma palavra de cuidado</p>
+                          {nota.split(/\n\s*\n/).map((p, i) => (
+                            <p key={i} className="whitespace-pre-line">
+                              {p}
+                            </p>
+                          ))}
+                        </aside>
+                      )}
                       {versiculo && <p className="vs whitespace-pre-line">{versiculo}</p>}
                       <p className="mt-6 text-[12.5px] text-clama-ink-mute">
                         Escrita com ajuda de IA a partir das suas palavras.
@@ -342,7 +359,9 @@ export default function Confirmacao() {
                         Compartilhar no WhatsApp
                       </a>
                     </div>
-                    <p className="text-[12.5px] text-clama-ink-mute">{statusInfo.message}</p>
+                    {status && SOBRE_O_EMAIL[status] && (
+                      <p className="text-[12.5px] text-clama-ink-mute">{SOBRE_O_EMAIL[status]}</p>
+                    )}
                   </>
                 ) : (
                   <>
@@ -403,6 +422,9 @@ export default function Confirmacao() {
                           tela avança sozinha.
                           {pix?.expiraEm && <> Este Pix vale até {formatarDataHora(pix.expiraEm)}.</>}
                         </p>
+                        <p className="font-sans text-[#666] text-[0.72rem] mt-2">
+                          Pode fechar esta página: se o pagamento não cair em 30 minutos, mandamos o link deste Pix para o seu e-mail.
+                        </p>
                         {erroPix && <div className="mt-4"><PastoralAlert variant="error">{erroPix}</PastoralAlert></div>}
                         {pixVencido && (
                           <div className="mt-4">
@@ -443,7 +465,9 @@ export default function Confirmacao() {
                       esgotado ? (
                         <>
                           <p className="text-clama-ink-soft text-sm">
-                            Sua oração ainda está sendo preparada e chegará no seu e-mail. Você pode fechar esta página.
+                            {status === "AGUARDANDO_PAGAMENTO"
+                              ? "Ainda não vimos seu pagamento. Se você já pagou, toque em Atualizar."
+                              : "Sua oração ainda está sendo preparada e chegará no seu e-mail. Você pode fechar esta página."}
                           </p>
                           <Button variant="linha" type="button" onClick={() => setRodada((r) => r + 1)}>
                             Atualizar
@@ -471,7 +495,8 @@ export default function Confirmacao() {
                   </>
                 )}
 
-                {status && !["AGUARDANDO_PAGAMENTO", "AGUARDANDO_CONFIRMACAO_EMAIL", "CONFIRMACAO_EXPIRADA", "ERRO"].includes(status) && (
+                {(entregue ||
+                  (status && !["AGUARDANDO_PAGAMENTO", "AGUARDANDO_CONFIRMACAO_EMAIL", "CONFIRMACAO_EXPIRADA", "ERRO"].includes(status))) && (
                   <div className="w-full max-w-[480px] text-clama-night">
                     <ConviteDeSenha tokenDeSenha={tokenDeSenha} jaTemConta={jaTemConta} />
                   </div>

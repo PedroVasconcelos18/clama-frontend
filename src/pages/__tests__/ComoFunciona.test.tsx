@@ -63,4 +63,13 @@ describe("ComoFunciona", () => {
     expect(container.querySelectorAll("main#conteudo")).toHaveLength(1)
     expect(screen.getByRole("heading", { level: 1 })).toHaveAttribute("tabindex", "-1")
   })
+
+  it("passo 1 e FAQ de e-mails dizem o que o fluxo faz", () => {
+    renderPagina()
+    expect(screen.getByText(/Se quiser contribuir, escolhe também a instituição que recebe parte do valor\./)).toBeInTheDocument()
+    const faq = screen.getByText(/Você só recebe os e-mails do seu pedido/).textContent ?? ""
+    expect(faq).toMatch(/Na oração gratuita sem conta, antes dela chega um e-mail para confirmar o pedido\./)
+    expect(faq).toMatch(/Pix não cair em 30 minutos/)
+    expect(faq).not.toMatch(/a confirmação, a oração/)
+  })
 })

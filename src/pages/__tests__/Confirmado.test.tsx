@@ -16,35 +16,13 @@ function renderAt(path: string, state?: unknown) {
 }
 
 describe("Confirmado (/confirmado)", () => {
-  it("renderiza mensagem de oração em preparação com pedido_id válido", () => {
+  it("?pedido_id= sem e-mail no state não tem mais a tela de preparo: link inválido", () => {
     renderAt("/confirmado?pedido_id=uuid-123");
-
-    expect(
-      screen.getByRole("heading", {
-        name: /Sua oração está sendo preparada/i,
-      }),
-    ).toBeInTheDocument();
-    // Neutro: vale com ou sem conta nova (nada de "dois e-mails" nem "credenciais").
-    const texto = screen.getByText(/chega no seu e-mail/i).textContent ?? "";
-    expect(texto).toMatch(/primeira vez/);
-    expect(texto).toMatch(/criar sua senha/);
-    expect(screen.queryByText(/dois e-mails/i)).toBeNull();
-    expect(screen.queryByText(/credenciais/i)).toBeNull();
+    expect(screen.getByText(/Link inválido ou incompleto/i)).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /Acompanhar minha oração/i })).toBeNull();
   });
 
-  it("CTA aponta pra página de polling /confirmacao com o pedido_id", () => {
-    renderAt("/confirmado?pedido_id=uuid-abc");
-
-    const link = screen.getByRole("link", {
-      name: /Acompanhar minha oração/i,
-    });
-    expect(link).toHaveAttribute(
-      "href",
-      "/confirmacao?pedido_id=uuid-abc",
-    );
-  });
-
-  it("pedido_id ausente: mostra pastoral de link inválido", () => {
+  it("sem e-mail no state: mostra pastoral de link inválido", () => {
     renderAt("/confirmado");
 
     expect(
@@ -62,7 +40,7 @@ describe("Confirmado (/confirmado)", () => {
     expect(novoPedidoBtn).toBeInTheDocument();
   });
 
-  it("sem pedido_id mas com o e-mail no state: 'Confira seu e-mail'", () => {
+  it("com o e-mail no state: 'Confira seu e-mail'", () => {
     renderAt("/confirmado", { email: "maria@example.com" });
     expect(screen.getByRole("heading", { name: /confira seu e-mail/i })).toBeInTheDocument();
     expect(screen.getByText(/maria@example\.com/)).toBeInTheDocument();

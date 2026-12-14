@@ -103,6 +103,23 @@ describe("Confirmar (/confirmar)", () => {
     );
   });
 
+  it("link já usado (200 com tokenDeSenha null) leva a /confirmacao como a primeira confirmação", async () => {
+    vi.spyOn(freemiumApi, "confirmarPedidoGratuito").mockResolvedValue({
+      id: "uuid-usado",
+      status: "ENVIADA",
+      tokenDeSenha: null,
+    });
+    renderAt("/confirmar#token=tk-usado");
+    fireEvent.click(screen.getByRole("button", { name: /Confirmar minha oração/i }));
+    await waitFor(() =>
+      expect(navigateMock).toHaveBeenCalledWith("/confirmacao?pedido_id=uuid-usado", {
+        replace: true,
+        state: { tokenDeSenha: null },
+      }),
+    );
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
   it("erro pastoral 400: mostra pastoral_message inline e não navega", async () => {
     vi.spyOn(freemiumApi, "confirmarPedidoGratuito").mockRejectedValue(
       new PastoralApiError(

@@ -110,11 +110,14 @@ test("6: outro e-mail com o mesmo CPF recebe o 409", async ({ page }) => {
   await expect(page.getByText(/Você já tem conta com a gente/)).toBeVisible()
 })
 
-test("7: o mesmo link de confirmação de novo mostra 'Esse link não é mais válido'", async ({ page }) => {
+test("7: o mesmo link de confirmação de novo leva de volta à oração, sem outro convite de senha", async ({ page }) => {
   await page.goto(linkDeConfirmacao)
   await page.getByRole("button", { name: "Confirmar minha oração" }).click()
-  await expect(page.getByText(/Esse link não é mais válido/)).toBeVisible()
-  await expect(page).toHaveURL(/\/confirmar$/)
+  await expect(page).toHaveURL(/\/confirmacao\?pedido_id=[0-9a-f-]{36}$/)
+  await expect(page.getByRole("heading", { name: "Sua oração", exact: true })).toBeVisible({ timeout: 30_000 })
+  await expect(page.getByText(ORACAO_PADRAO, { exact: true })).toBeVisible()
+  await expect(page.getByText("Se você já tem senha no Clama, entre para guardar esta oração.")).toBeVisible()
+  await expect(page.getByLabel("Crie uma senha")).toHaveCount(0)
 })
 
 test("8: o admin acha o bloqueio pelo e-mail e desbloqueia", async ({ page }) => {

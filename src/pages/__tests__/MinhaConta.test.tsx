@@ -10,6 +10,12 @@ import { mockApiFetch, usuarioFixture } from "@/test/sessao"
 
 vi.mock("@/components/clama/StickyNav", () => ({ StickyNav: () => null }))
 
+const toastSuccessMock = vi.fn()
+vi.mock("sonner", async () => {
+  const actual = await vi.importActual<typeof import("sonner")>("sonner")
+  return { ...actual, toast: { ...actual.toast, success: (...a: unknown[]) => toastSuccessMock(...a) } }
+})
+
 const PENDENTE = "aaaaaaaa-0000-0000-0000-000000000001"
 const PEDIDOS = [
   {
@@ -149,5 +155,73 @@ describe("MinhaConta — histórico", () => {
     expect(link.getAttribute("href")).toMatch(/^\/login/)
     expect(spy.mock.calls.map((c) => c[0])).not.toContain("/api/conta/pedidos")
     expect(screen.queryByText(/caminho|marco|mural|WhatsApp/i)).toBeNull() // decisão 5
+  })
+
+  it("ORACAO_GERADA e ERRO com oração mostram 'Ver oração'; só ENVIADA diz 'Entregue por e-mail'", async () => {
+    const base = { plano: "Livre", valorCentavos: 1000, gratuito: false, criadoEm: "2026-11-10T15:00:00Z", tema: null, clamor: null }
+    mockApiFetch({
+      usuario: usuarioFixture,
+      outras: (path) =>
+        path === "/api/conta/pedidos"
+          ? [
+              { ...base, id: "g", status: "ORACAO_GERADA", oracaoGerada: "Oração gerada." },
+              { ...base, id: "e", status: "ERRO", oracaoGerada: "Oração com e-mail em falha." },
+            ]
+          : [],
+    })
+    abrir()
+    const botoes = await screen.findAllByRole("button", { name: "Ver oração" })
+    expect(botoes).toHaveLength(2)
+    await userEvent.click(botoes[0]!)
+    expect(screen.getByText("Oração gerada.")).toBeInTheDocument()
+    expect(screen.queryByText("Entregue por e-mail")).toBeNull()
+    expect(
+      screen.getByText("Tivemos um soluço aqui. Já fomos avisados e vamos resolver. Se demorar, escreva para contato@clama.me."),
+    ).toBeInTheDocument()
+  })
+
+  it("a oração aberta mostra a nota de acolhimento em bloco próprio", async () => {
+    mockApiFetch({
+      usuario: usuarioFixture,
+      outras: (path) =>
+        path === "/api/conta/pedidos"
+          ? [{ ...PEDIDOS[1], oracaoGerada: "Senhor.\nAmém.\n— Nota de acolhimento —\nLigue 188.\n\n“Vinde.” Mt 11:28" }]
+          : [],
+    })
+    abrir()
+    await userEvent.click(await screen.findByRole("button", { name: "Ver oração" }))
+    expect(screen.getByText("Ligue 188.").closest(".nota")).not.toBeNull()
+    expect(screen.getByText("Uma palavra de cuidado")).toBeInTheDocument()
+    expect(screen.getByText("“Vinde.” Mt 11:28")).toHaveClass("vs")
+  })
+
+  it("o cabeçalho tem 'Trocar senha' para /trocar-senha, também no celular", async () => {
+    mockApiFetch({ usuario: usuarioFixture, outras: () => [] })
+    abrir()
+    const link = await screen.findByRole("link", { name: "Trocar senha" })
+    expect(link).toHaveAttribute("href", "/trocar-senha")
+    expect(link.className).not.toContain("hidden")
+  })
+
+  it("'Seu nome' salva nome e formato do blog em PATCH /api/conta/eu e atualiza a saudação", async () => {
+    const spy = mockApiFetch({
+      usuario: { ...usuarioFixture, nomeFormatoBlog: "compacto" },
+      outras: (path, init) =>
+        path === "/api/conta/eu" && init?.method === "PATCH"
+          ? { ...usuarioFixture, nomeCompleto: "Ana Maria Souza", nomeFormatoBlog: "completo" }
+          : [],
+    })
+    abrir()
+    const campo = await screen.findByRole("textbox", { name: "Nome" })
+    expect(campo).toHaveValue("Pedro")
+    expect(screen.getByRole("radio", { name: "Primeiro nome e inicial do sobrenome" })).toBeChecked()
+    await userEvent.clear(campo)
+    await userEvent.type(campo, " Ana Maria Souza ")
+    await userEvent.click(screen.getByRole("radio", { name: "Nome completo" }))
+    await userEvent.click(screen.getByRole("button", { name: "Salvar" }))
+    await waitFor(() => expect(toastSuccessMock).toHaveBeenCalledWith("Nome atualizado."))
+    const chamada = spy.mock.calls.find(([p, i]) => p === "/api/conta/eu" && i?.method === "PATCH")!
+    expect(JSON.parse(chamada[1]!.body as string)).toEqual({ nomeCompleto: "Ana Maria Souza", nomeFormatoBlog: "completo" })
+    expect(screen.getByText("Olá, Ana")).toBeInTheDocument()
   })
 })

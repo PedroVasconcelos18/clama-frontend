@@ -401,4 +401,87 @@ describe("Confirmacao", () => {
       expect(screen.queryByText("Levar outro clamor")).toBeNull()
     })
   })
+
+  describe("Onda 1.2: oração presente vence o status", () => {
+    const ORACAO = "Senhor, segura minha mão."
+
+    it("ORACAO_GERADA com oração: mostra o cartão, diz que o e-mail está a caminho e segue consultando até ENVIADA", async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true })
+      status = { id: ID, status: "ORACAO_GERADA", oracaoGerada: ORACAO }
+      abrir()
+      expect(await screen.findByText(ORACAO)).toBeInTheDocument()
+      expect(screen.getByRole("heading", { level: 1, name: "Sua oração" })).toBeInTheDocument()
+      expect(screen.getByText("Ela também está a caminho do seu e-mail.")).toBeInTheDocument()
+      expect(screen.getByText(/link para criar a sua vai junto/)).toBeInTheDocument() // convite de senha
+      status = { id: ID, status: "ENVIADA", oracaoGerada: ORACAO }
+      await act(() => vi.advanceTimersByTimeAsync(5000))
+      expect(await screen.findByText("Ela também chegou no seu e-mail.")).toBeInTheDocument()
+      expect(screen.queryByText("Ela também está a caminho do seu e-mail.")).toBeNull()
+      expect(chamadas("GET", `/api/pedidos/${ID}`)).toBe(2)
+    })
+
+    it("ERRO com oração: a oração vence o aviso de erro, mostra o convite e para de consultar", async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true })
+      status = { id: ID, status: "ERRO", oracaoGerada: ORACAO, mensagemPastoral: "Estamos cuidando." }
+      abrir()
+      expect(await screen.findByText(ORACAO)).toBeInTheDocument()
+      expect(
+        screen.getByText("O e-mail não saiu desta vez, mas sua oração está aqui. Já fomos avisados e vamos reenviar."),
+      ).toBeInTheDocument()
+      expect(screen.queryByRole("heading", { name: "Tivemos um soluço" })).toBeNull()
+      expect(screen.queryByText("Estamos cuidando.")).toBeNull()
+      expect(screen.queryByRole("link", { name: "Falar com a gente" })).toBeNull()
+      expect(screen.getByText(/link para criar a sua vai junto/)).toBeInTheDocument()
+      await act(() => vi.advanceTimersByTimeAsync(30_000))
+      expect(chamadas("GET", `/api/pedidos/${ID}`)).toBe(1)
+    })
+
+    it("ERRO sem oração e sem mensagem do servidor: soluço honesto e 'Falar com a gente'", async () => {
+      status = { id: ID, status: "ERRO" }
+      abrir()
+      expect(
+        await screen.findByText(
+          "Tivemos um soluço preparando sua oração. Já fomos avisados e vamos resolver. Se demorar, escreva pra contato@clama.me.",
+        ),
+      ).toBeInTheDocument()
+      expect(screen.getByRole("link", { name: "Falar com a gente" })).toBeInTheDocument()
+      expect(screen.queryByText(/link para criar a sua/)).toBeNull()
+    })
+
+    it("nota de acolhimento: bloco próprio, fora do versículo, com o rótulo de cuidado", async () => {
+      status = {
+        id: ID,
+        status: "ENVIADA",
+        oracaoGerada: `${ORACAO}\nAmém.\n\n— Nota de acolhimento —\nAna, ligue para o CVV 188.\n\n“Vinde a mim.” — Mateus 11:28 (ARA)`,
+      }
+      abrir()
+      const nota = await screen.findByText("Ana, ligue para o CVV 188.")
+      expect(nota.closest(".nota")).not.toBeNull()
+      expect(nota.closest(".vs")).toBeNull()
+      expect(screen.getByText("Uma palavra de cuidado")).toBeInTheDocument()
+      expect(screen.getByText("“Vinde a mim.” — Mateus 11:28 (ARA)")).toHaveClass("vs")
+      expect(screen.queryByText(/Nota de acolhimento/)).toBeNull()
+    })
+
+    it("Pix: avisa que pode fechar e que o link vai por e-mail se o pagamento não cair", async () => {
+      abrir()
+      expect(
+        await screen.findByText(
+          "Pode fechar esta página: se o pagamento não cair em 30 minutos, mandamos o link deste Pix para o seu e-mail.",
+        ),
+      ).toBeInTheDocument()
+    })
+
+    it("polling esgotado aguardando pagamento: não promete oração, pede para atualizar", async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true })
+      abrir()
+      await waitFor(() => expect(chamadas("GET", `/api/pedidos/${ID}`)).toBe(1))
+      await act(() => vi.advanceTimersByTimeAsync(179 * 5000))
+      expect(
+        await screen.findByText("Ainda não vimos seu pagamento. Se você já pagou, toque em Atualizar."),
+      ).toBeInTheDocument()
+      expect(screen.queryByText(/ainda está sendo preparada/)).toBeNull()
+      expect(screen.getByRole("button", { name: "Atualizar" })).toBeInTheDocument()
+    })
+  })
 })

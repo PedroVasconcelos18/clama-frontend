@@ -123,7 +123,7 @@ export const MSG_ORACAO_ENVIADA_WHATSAPP =
 
 /** Mensagem de erro definitivo na confirmação */
 export const MSG_ERRO_DEFINITIVO =
-  "Tivemos um soluço — vamos reenviar logo. " +
+  "Tivemos um soluço preparando sua oração. Já fomos avisados e vamos resolver. " +
   "Se demorar, escreva pra contato@clama.me.";
 
 // =============================================================================

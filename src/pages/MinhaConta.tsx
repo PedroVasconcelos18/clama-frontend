@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom"
 import { Lock, X } from "lucide-react"
 import { toast } from "sonner"
 
-import { useSessao } from "@/contexts/SessaoContext"
+import { useSessao, type Usuario } from "@/contexts/SessaoContext"
 import { useApi } from "@/hooks/useApi"
 import { PastoralApiError } from "@/lib/api"
 import LoadingSpinner from "@/components/utility/LoadingSpinner"
@@ -12,10 +12,11 @@ import { ComentariosDoBlog } from "@/components/clama/ComentariosDoBlog"
 import { StickyNav } from "@/components/clama/StickyNav"
 import { Footer } from "@/components/clama/Footer"
 import { buildWhatsAppShareUrl } from "@/lib/whatsapp"
-import { buttonVariants } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { separarVersiculo } from "@/lib/oracao"
 import type { PedidoDaConta } from "@/types/pedido-customer.types"
+import type { components } from "@/types/api-schema"
 import { formatCurrency } from "@/lib/formatters"
 import { TEMAS } from "@/lib/temas"
 
@@ -72,6 +73,9 @@ export default function MinhaConta() {
                 <Link to="/" className={buttonVariants({ variant: "noite", size: null })}>
                   Fazer um clamor
                 </Link>
+                <Link to="/trocar-senha" className={cn(buttonVariants({ variant: "texto", size: null }), "text-clama-on-cream-soft")}>
+                  Trocar senha
+                </Link>
                 <button
                   type="button"
                   onClick={() => void sair()}
@@ -83,6 +87,7 @@ export default function MinhaConta() {
             </div>
             <Historico primeiroNome={primeiroNome} />
             <ComentariosDoBlog />
+            <SeuNome />
           </>
         ) : (
           <JornadaPrevia />
@@ -90,6 +95,71 @@ export default function MinhaConta() {
       </main>
       <Footer />
     </div>
+  )
+}
+
+// ---------------------------------------------------------------------------
+// SEU NOME (PATCH /api/conta/eu: o nome público dos comentários no blog sai de nomeCompleto + nomeFormatoBlog)
+// ---------------------------------------------------------------------------
+
+function SeuNome() {
+  const { usuario, atualizar } = useSessao()
+  const { fetchApi } = useApi()
+  const [nome, setNome] = useState(usuario?.nomeCompleto ?? "")
+  const [formato, setFormato] = useState(usuario?.nomeFormatoBlog === "completo" ? "completo" : "compacto")
+  const [salvando, setSalvando] = useState(false)
+
+  const salvar = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setSalvando(true)
+    try {
+      const corpo: components["schemas"]["EdicaoDaConta"] = { nomeCompleto: nome.trim(), nomeFormatoBlog: formato }
+      const u = await fetchApi<Usuario>("/api/conta/eu", {
+        method: "PATCH",
+        body: JSON.stringify(corpo),
+      })
+      atualizar(u)
+      toast.success("Nome atualizado.")
+    } catch {
+      /* fetchApi já avisou com o toast */
+    } finally {
+      setSalvando(false)
+    }
+  }
+
+  return (
+    <section className="mt-8 rounded-[20px] border border-clama-line-cream bg-white/60 px-5 py-4" aria-labelledby="seu-nome">
+      <h2 id="seu-nome" className="font-sans text-[0.68rem] font-semibold uppercase tracking-[0.2em] text-clama-gold-deep">
+        Seu nome
+      </h2>
+      <form onSubmit={(e) => void salvar(e)} className="mt-3 flex flex-col gap-3 text-sm text-clama-on-cream-soft">
+        <label className="flex flex-col gap-1.5">
+          Nome
+          <input
+            value={nome}
+            onChange={(e) => setNome(e.target.value)}
+            required
+            maxLength={120}
+            autoComplete="name"
+            className={campoData}
+          />
+        </label>
+        <fieldset className="flex flex-col gap-1.5 border-0 p-0">
+          <legend className="mb-1.5 p-0">Nos comentários do blog, aparece:</legend>
+          <label className="flex min-h-[44px] items-center gap-2">
+            <input type="radio" name="formato" checked={formato === "compacto"} onChange={() => setFormato("compacto")} />
+            Primeiro nome e inicial do sobrenome
+          </label>
+          <label className="flex min-h-[44px] items-center gap-2">
+            <input type="radio" name="formato" checked={formato === "completo"} onChange={() => setFormato("completo")} />
+            Nome completo
+          </label>
+        </fieldset>
+        <Button type="submit" variant="noite" disabled={salvando || !nome.trim()} className="self-start">
+          {salvando ? "Salvando..." : "Salvar"}
+        </Button>
+      </form>
+    </section>
   )
 }
 
@@ -309,7 +379,7 @@ function statusToInfo(status: PedidoDaConta["status"]): { label: string; tom: ke
       return {
         label: "Tivemos um soluço",
         tom: "erro",
-        nota: "Tivemos um soluço aqui. Estamos refazendo; em breve ela chega até você.",
+        nota: "Tivemos um soluço aqui. Já fomos avisados e vamos resolver. Se demorar, escreva para contato@clama.me.",
       }
     default:
       return { label: status ?? "Em andamento", tom: "andamento" }
@@ -343,7 +413,8 @@ function PedidoCard({
   const info = statusToInfo(pedido.status)
   const nomeDoPlano = pedido.gratuito ? "Oração gratuita" : pedido.plano || "Oração"
   const rotuloDoTema = TEMAS.find((t) => t.id === pedido.tema)?.rotulo
-  const podeExpandir = pedido.status === "ENVIADA" && !!pedido.oracaoGerada
+  // A oração pode existir mesmo antes do e-mail sair (ORACAO_GERADA) ou com o e-mail em falha (ERRO).
+  const podeExpandir = !!pedido.oracaoGerada
 
   return (
     <article className={cn(cartao, "gap-3.5")}>
@@ -403,14 +474,18 @@ function PedidoCard({
       )}
 
       {podeExpandir && expanded && pedido.oracaoGerada && (
-        <OracaoExpandida texto={pedido.oracaoGerada} primeiroNome={primeiroNome} />
+        <OracaoExpandida
+          texto={pedido.oracaoGerada}
+          primeiroNome={primeiroNome}
+          porEmail={pedido.status === "ENVIADA"}
+        />
       )}
     </article>
   )
 }
 
-function OracaoExpandida({ texto, primeiroNome }: { texto: string; primeiroNome: string }) {
-  const { oracao, versiculo } = separarVersiculo(texto)
+function OracaoExpandida({ texto, primeiroNome, porEmail }: { texto: string; primeiroNome: string; porEmail: boolean }) {
+  const { oracao, nota, versiculo } = separarVersiculo(texto)
   return (
     <>
       <div className="cartao-oracao w-full bg-clama-night">
@@ -424,11 +499,21 @@ function OracaoExpandida({ texto, primeiroNome }: { texto: string; primeiroNome:
             </p>
           ))}
         </div>
+        {nota && (
+          <aside className="nota">
+            <p className="rotulo">Uma palavra de cuidado</p>
+            {nota.split(/\n\s*\n/).map((p, i) => (
+              <p key={i} className="whitespace-pre-line">
+                {p}
+              </p>
+            ))}
+          </aside>
+        )}
         {versiculo && <p className="vs whitespace-pre-line">{versiculo}</p>}
         <p className="mt-6 text-[12.5px] text-clama-ink-mute">Escrita com ajuda de IA a partir das suas palavras.</p>
       </div>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-clama-on-cream-mute">
-        <span>Entregue por e-mail</span>
+        {porEmail && <span>Entregue por e-mail</span>}
         <a
           href={buildWhatsAppShareUrl(texto)}
           target="_blank"

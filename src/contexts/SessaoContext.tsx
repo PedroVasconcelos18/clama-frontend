@@ -37,6 +37,8 @@ interface SessaoValue {
    * primeira vez desde o último login, para o redirecionamento acontecer uma vez.
    */
   expirar: () => boolean
+  /** Troca o usuário em memória pelo que o servidor devolveu (ex.: `PATCH /api/conta/eu`). */
+  atualizar: (u: Usuario) => void
 }
 
 const SessaoContext = createContext<SessaoValue | null>(null)
@@ -89,7 +91,7 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const value = useMemo(
-    () => ({ usuario, carregando, login, logout, expirar }),
+    () => ({ usuario, carregando, login, logout, expirar, atualizar: setUsuario }),
     [usuario, carregando, login, logout, expirar]
   )
   return <SessaoContext.Provider value={value}>{children}</SessaoContext.Provider>
