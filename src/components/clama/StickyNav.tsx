@@ -37,6 +37,8 @@ export function StickyNav({ onCtaClick, showCta = true, onAfterLogout }: StickyN
 
   // Autenticado → o clamor nasce na home. Anônimo → ancora da LP (form gratuito).
   const destinoClamar = isAuthenticated ? "/" : "/#fazer-pedido";
+  // O fluxo do clamor depois da home também é "Clamar".
+  const noClamor = ["/entrega", "/confirmar", "/confirmado", "/confirmacao"].includes(pathname);
   const handleCtaClick = () => {
     if (onCtaClick) return onCtaClick();
     navigate(destinoClamar);
@@ -129,7 +131,8 @@ export function StickyNav({ onCtaClick, showCta = true, onAfterLogout }: StickyN
               className={cn(
                 "min-h-[42px] whitespace-nowrap rounded-full border-[1.5px] border-transparent bg-clama-gold px-[18px] text-[14px] font-semibold text-clama-night transition-colors hover:bg-clama-gold-pale",
                 foco,
-                !showCta && "opacity-0 pointer-events-none",
+                // No celular, oculto não ocupa espaço (senão empurra o "Entrar" para o meio); no desktop, sem salto no layout.
+                !showCta && "pointer-events-none opacity-0 max-md:hidden",
               )}
             >
               Clamar agora
@@ -158,7 +161,8 @@ export function StickyNav({ onCtaClick, showCta = true, onAfterLogout }: StickyN
               onCtaClick();
             }
           }}
-          className={tab(false)}
+          aria-current={noClamor ? "page" : undefined}
+          className={tab(noClamor)}
         >
           <svg {...icone}>
             <path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z" />

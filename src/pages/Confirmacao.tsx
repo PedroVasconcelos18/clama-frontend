@@ -3,6 +3,7 @@ import { Link, useLocation, useSearchParams } from "react-router-dom";
 
 import { cn } from "@/lib/utils";
 import { separarVersiculo } from "@/lib/oracao";
+import { lerRascunho, limparRascunho } from "@/lib/rascunho";
 import { useSessao } from "@/contexts/SessaoContext";
 
 import { apiFetch, PastoralApiError } from "@/lib/api";
@@ -33,6 +34,8 @@ const POLL_INTERVAL_MS = 5000;
 // ~15 min: enquanto aguarda o pagamento Pix e a oração, seguimos consultando o status.
 const MAX_POLL_ATTEMPTS = 180;
 const TERMINAIS: (StatusPedido | undefined)[] = ["ENVIADA", "ERRO", "CONFIRMACAO_EXPIRADA"];
+// Pagamento confirmado: o rascunho que a Entrega guardou para o pedido pago já pode sair.
+const DEPOIS_DO_PAGAMENTO: (StatusPedido | undefined)[] = [...EM_ORACAO, "ENVIADA", "ERRO"];
 const MAX_INTERVALO_MS = 60_000;
 // Com a oração na tela, o que dizer do e-mail.
 const SOBRE_O_EMAIL: Partial<Record<StatusPedido, string>> = {
@@ -258,10 +261,16 @@ export default function Confirmacao() {
     };
   }, [pedidoId, rodada]);
 
-  const statusInfo = getStatusMessage(status, pedido?.mensagemPastoral);
+  useEffect(() => {
+    if (DEPOIS_DO_PAGAMENTO.includes(status)) limparRascunho();
+  }, [status]);
 
-  // O nome vem do state da Entrega ou da sessão; só o primeiro.
-  const primeiroNome = (estadoNome ?? usuario?.nomeCompleto ?? "").trim().split(/\s+/)[0];
+  const statusInfo = getStatusMessage(status, pedido?.mensagemPastoral);
+  // O Pix não saiu: sem código para pagar, nada de "escaneie" nem de "atualizando".
+  const falhaPix = status === "AGUARDANDO_PAGAMENTO" && !!erroPix && !pixQrCode;
+
+  // O nome vem do state da Entrega, da sessão ou do pedido (link do freemium); só o primeiro.
+  const primeiroNome = (estadoNome || usuario?.nomeCompleto || pedido?.primeiroNome || "").trim().split(/\s+/)[0];
   // A oração existe (gerada, enviada ou com falha no e-mail): ela vence qualquer outro aviso.
   const entregue = !!oracaoGerada;
   const emOracao = EM_ORACAO.includes(status);
@@ -353,7 +362,7 @@ export default function Confirmacao() {
                     </article>
                     <div className="flex flex-wrap justify-center gap-x-[18px] gap-y-1">
                       <Button variant="texto" type="button" onClick={() => window.print()}>
-                        Baixar em PDF
+                        Imprimir ou salvar em PDF
                       </Button>
                       <a href={buildWhatsAppShareUrl(oracaoGerada)} target="_blank" rel="noopener noreferrer" className={texto}>
                         Compartilhar no WhatsApp
@@ -384,7 +393,7 @@ export default function Confirmacao() {
                       )}
                     </h1>
 
-                    {statusInfo.isError || statusInfo.isWaiting ? (
+                    {falhaPix ? null : statusInfo.isError || statusInfo.isWaiting ? (
                       <div className="w-full text-left">
                         <PastoralAlert variant={statusInfo.isError ? "error" : "info"}>{statusInfo.message}</PastoralAlert>
                       </div>
@@ -451,6 +460,11 @@ export default function Confirmacao() {
                           <Button variant="linha" type="button" onClick={() => void pedirPix()} disabled={gerandoPix}>
                             Tentar de novo
                           </Button>
+                          {lerRascunho() && (
+                            <Link to="/entrega" className={texto}>
+                              Voltar e editar meu clamor
+                            </Link>
+                          )}
                         </>
                       ) : (
                         <div className="flex items-center justify-center gap-2 text-clama-ink-mute text-sm">
@@ -461,7 +475,7 @@ export default function Confirmacao() {
                     )}
 
                     {/* Indicador do polling */}
-                    {!statusInfo.isComplete && !statusInfo.isError && !isLoading && (
+                    {!statusInfo.isComplete && !statusInfo.isError && !isLoading && !falhaPix && (
                       esgotado ? (
                         <>
                           <p className="text-clama-ink-soft text-sm">

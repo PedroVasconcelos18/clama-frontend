@@ -9,6 +9,7 @@ import { useScrollToPedido } from "@/hooks/useScrollToPedido"
 import { useIsInView } from "@/hooks/useIsInView"
 import { apiFetch } from "@/lib/api"
 import { buscarMetas, type Metas } from "@/lib/api/metas"
+import { algumaTemMeta } from "@/lib/instituicoes"
 import type { Instituicao } from "@/types/instituicao.types"
 
 const PASSOS = [
@@ -91,7 +92,7 @@ export default function Landing() {
             </div>
             {instituicoes.length > 0 && (
               <div className="flex flex-col gap-3">
-                <h3 className="font-display text-2xl">Metas do mês</h3>
+                <h3 className="font-display text-2xl">{algumaTemMeta(instituicoes) ? "Metas do mês" : "Instituições parceiras"}</h3>
                 <InstituicaoPicker instituicoes={instituicoes} metas={metas} />
               </div>
             )}

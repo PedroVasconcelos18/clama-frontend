@@ -63,7 +63,9 @@ describe("MinhaConta — histórico", () => {
       outras: (path) => (path === "/api/conta/pedidos" ? PEDIDOS : []),
     })
     abrir()
-    expect(await screen.findByText(moeda(2500))).toBeInTheDocument()
+    // Valor, não o plano inferido ("Livre").
+    expect(await screen.findByText(new RegExp(`^Contribuição de ${moeda(2500).source}$`))).toBeInTheDocument()
+    expect(screen.queryByText(/Livre/)).toBeNull()
     expect(screen.getByText("Oração gratuita")).toBeInTheDocument()
     const links = screen.getAllByRole("link", { name: /Ver Pix/ })
     expect(links).toHaveLength(1)
@@ -157,7 +159,7 @@ describe("MinhaConta — histórico", () => {
     expect(screen.queryByText(/caminho|marco|mural|WhatsApp/i)).toBeNull() // decisão 5
   })
 
-  it("ORACAO_GERADA e ERRO com oração mostram 'Ver oração'; só ENVIADA diz 'Entregue por e-mail'", async () => {
+  it("ORACAO_GERADA e ERRO com oração mostram 'Ver oração' sem a nota de soluço; só ENVIADA diz 'Entregue por e-mail'", async () => {
     const base = { plano: "Livre", valorCentavos: 1000, gratuito: false, criadoEm: "2026-11-10T15:00:00Z", tema: null, clamor: null }
     mockApiFetch({
       usuario: usuarioFixture,
@@ -166,6 +168,7 @@ describe("MinhaConta — histórico", () => {
           ? [
               { ...base, id: "g", status: "ORACAO_GERADA", oracaoGerada: "Oração gerada." },
               { ...base, id: "e", status: "ERRO", oracaoGerada: "Oração com e-mail em falha." },
+              { ...base, id: "x", status: "ERRO" },
             ]
           : [],
     })
@@ -175,9 +178,10 @@ describe("MinhaConta — histórico", () => {
     await userEvent.click(botoes[0]!)
     expect(screen.getByText("Oração gerada.")).toBeInTheDocument()
     expect(screen.queryByText("Entregue por e-mail")).toBeNull()
+    // Só o ERRO sem oração leva a nota.
     expect(
-      screen.getByText("Tivemos um soluço aqui. Já fomos avisados e vamos resolver. Se demorar, escreva para contato@clama.me."),
-    ).toBeInTheDocument()
+      screen.getAllByText("Tivemos um soluço aqui. Já fomos avisados e vamos resolver. Se demorar, escreva para contato@clama.me."),
+    ).toHaveLength(1)
   })
 
   it("a oração aberta mostra a nota de acolhimento em bloco próprio", async () => {

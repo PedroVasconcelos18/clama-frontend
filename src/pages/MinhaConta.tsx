@@ -411,7 +411,12 @@ function PedidoCard({
     [pedido.criadoEm],
   )
   const info = statusToInfo(pedido.status)
-  const nomeDoPlano = pedido.gratuito ? "Oração gratuita" : pedido.plano || "Oração"
+  // O plano que a API infere ("Livre" para qualquer valor pago) não diz nada: mostramos o valor.
+  const rotuloDoValor = pedido.gratuito
+    ? "Oração gratuita"
+    : pedido.valorCentavos != null
+      ? `Contribuição de ${formatCurrency(pedido.valorCentavos)}`
+      : "Contribuição"
   const rotuloDoTema = TEMAS.find((t) => t.id === pedido.tema)?.rotulo
   // A oração pode existir mesmo antes do e-mail sair (ORACAO_GERADA) ou com o e-mail em falha (ERRO).
   const podeExpandir = !!pedido.oracaoGerada
@@ -446,12 +451,10 @@ function PedidoCard({
         </blockquote>
       )}
 
-      <p className="text-sm text-clama-on-cream-soft">
-        {nomeDoPlano}
-        {!pedido.gratuito && pedido.valorCentavos != null && ` · ${formatCurrency(pedido.valorCentavos)}`}
-      </p>
+      <p className="text-sm text-clama-on-cream-soft">{rotuloDoValor}</p>
 
-      {info.nota && <p className="text-sm text-clama-on-cream-soft">{info.nota}</p>}
+      {/* Com a oração na mão, o soluço foi só no e-mail: a nota de erro assustaria à toa. */}
+      {info.nota && !pedido.oracaoGerada && <p className="text-sm text-clama-on-cream-soft">{info.nota}</p>}
 
       {pedido.status === "AGUARDANDO_PAGAMENTO" && (
         <Link

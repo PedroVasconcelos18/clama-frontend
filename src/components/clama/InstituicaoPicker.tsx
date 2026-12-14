@@ -122,17 +122,20 @@ export function PainelMeta({
   metas,
   gratuito,
   parte,
+  algumaMeta,
 }: {
   inst: Instituicao | null
   metas: Metas | null
   gratuito: boolean
   parte: number
+  /** Alguma instituição tem meta? Sem nenhuma, o texto de antes da escolha não promete meta. */
+  algumaMeta: boolean
 }) {
   if (gratuito) {
     return (
       <div className={resumo}>
         <p className={eyebrow}>Contribuição</p>
-        <h3 className="font-display text-2xl">Sua oração é a mesma, com ou sem contribuição.</h3>
+        <h3 className="font-display text-2xl">Sua oração é feita do mesmo jeito, com ou sem contribuição.</h3>
         <p className="text-[14.5px] text-clama-on-cream-soft">
           Se mudar de ideia, escolha um valor e a instituição parceira que vai receber a sua parte.
         </p>
@@ -145,7 +148,9 @@ export function PainelMeta({
         <p className={eyebrow}>Instituição parceira</p>
         <h3 className="font-display text-2xl">Escolha uma instituição</h3>
         <p className="text-[14.5px] text-clama-on-cream-soft">
-          Aqui aparecem a meta dela neste mês, quanto já foi arrecadado e quanto a sua parte soma.
+          {algumaMeta
+            ? "Aqui aparecem a meta dela neste mês, quanto já foi arrecadado e quanto a sua parte soma."
+            : "Escolha para onde vai a sua parte. Aqui aparece quanto dela chega à instituição."}
         </p>
       </div>
     )

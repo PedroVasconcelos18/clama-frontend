@@ -36,6 +36,8 @@ interface LoginLocationState {
   next?: string
   /** "entrar" abre direto na aba "Já tenho conta" (o mesmo que `?aba=entrar`). */
   aba?: "entrar"
+  /** E-mail já digitado (ex.: na entrega, antes do conta_existente): preenche "Já tenho conta". */
+  email?: string
 }
 
 const MSG_GENERICA = "Algo não saiu como o esperado. Tente novamente."
@@ -196,6 +198,8 @@ export default function Login() {
     formState: { errors },
   } = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
+    // Lido só na montagem, antes de o efeito acima limpar o state.
+    defaultValues: { email: locationState?.email ?? "" },
   })
 
   const emailValue = watch("email")
@@ -262,9 +266,12 @@ export default function Login() {
             <li>Veja a situação de cada pedido que você fez</li>
             <li>Veja e apague seus comentários do blog</li>
           </ul>
-          <p className="text-clama-cream/60 text-sm">
-            Para fazer um clamor e receber a oração, você não precisa de conta.
-          </p>
+          {/* Com o flash (o e-mail já tem conta), esta frase contradiria o aviso. */}
+          {!flashMessage && (
+            <p className="text-clama-cream/60 text-sm">
+              Para fazer um clamor e receber a oração, você não precisa de conta.
+            </p>
+          )}
         </div>
 
         {/* Login Card */}

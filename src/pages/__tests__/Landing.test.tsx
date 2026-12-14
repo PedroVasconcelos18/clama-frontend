@@ -123,6 +123,21 @@ describe("Landing", () => {
     renderLanding()
     expect(await screen.findByText("Casa Alfa")).toBeInTheDocument()
     expect(await screen.findAllByRole("progressbar")).toHaveLength(1)
+    expect(screen.getByRole("heading", { name: "Metas do mês" })).toBeInTheDocument()
+  })
+
+  it("sem nenhuma instituição com meta, o título é 'Instituições parceiras'", async () => {
+    mockApiFetch({
+      outras: (path) => {
+        if (path === "/api/instituicoes")
+          return [{ id: 2, nome: "Sem Meta", logoUrl: null, causa: null, metaMensalCentavos: null, custoUnidadeCentavos: null, unidade: null }]
+        if (path === "/api/metas") return { percentual: 50, de: "2026-11-28", ate: "2026-12-27", instituicoes: [] }
+        throw new Error(`sem mock: ${path}`)
+      },
+    })
+    renderLanding()
+    expect(await screen.findByRole("heading", { name: "Instituições parceiras" })).toBeInTheDocument()
+    expect(screen.queryByRole("heading", { name: "Metas do mês" })).toBeNull()
   })
 
   it("não tem o contador de orações nem prévia do mural", () => {

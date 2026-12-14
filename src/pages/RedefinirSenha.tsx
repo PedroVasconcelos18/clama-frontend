@@ -70,7 +70,9 @@ export default function RedefinirSenha({ modo = "redefinir" }: { modo?: "redefin
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
           <Link to="/">
-            <h1 className="font-serif text-clama-gold text-3xl tracking-wide">Clama</h1>
+            <h1 className="font-display text-clama-gold text-3xl tracking-wide">
+              Clama<span className="text-white">.</span>
+            </h1>
           </Link>
           <p className="text-clama-cream/60 text-sm mt-2">{titulo}</p>
         </div>

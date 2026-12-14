@@ -5,6 +5,7 @@ import { isValidCpfOrCnpj } from "@/lib/validators/cpfCnpj";
 export const pedidoSchema = z.object({
   nome: z
     .string()
+    .trim() // só espaços não é nome
     .min(2, "Diga como podemos te chamar. Usamos seu nome na oração.")
     .max(120, "Nome muito longo."),
   email: z.string().email("Precisamos de um e-mail válido para entregar sua oração."),

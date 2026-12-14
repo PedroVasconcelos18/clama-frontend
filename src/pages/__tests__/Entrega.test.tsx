@@ -1,4 +1,4 @@
-import { render, screen, waitFor, fireEvent } from "@testing-library/react"
+import { cleanup, render, screen, waitFor, fireEvent } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { MemoryRouter, Routes, Route, useLocation } from "react-router-dom"
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
@@ -214,6 +214,7 @@ describe("Entrega", () => {
       turnstileToken: "token-turnstile",
     })
     SEM_CAMPOS_ANTIGOS(posts[0]!.corpo)
+    expect(lerRascunho()?.texto).toBe("Perdi minha mãe") // o pago guarda o rascunho até o Pix cair
   })
 
   it("logado gratuito: /api/pedidos/gratuito, com nome e e-mail da sessão", async () => {
@@ -229,6 +230,7 @@ describe("Entrega", () => {
     expect(posts[0]!.corpo).toMatchObject({ tema: "luto", pedidoOracao: "Perdi minha mãe", cpfCnpj: CPF, consentAceito: true })
     expect(posts[0]!.corpo).not.toHaveProperty("turnstileToken")
     SEM_CAMPOS_ANTIGOS(posts[0]!.corpo)
+    expect(lerRascunho()).toBeNull()
   })
 
   it("logado pago: /api/pedidos com valor livre e instituição", async () => {
@@ -282,6 +284,42 @@ describe("Entrega", () => {
     await waitFor(() => expect(screen.getByRole("button", { name: /enviar/i })).toBeEnabled())
     await enviar()
     await waitFor(() => expect(screen.getByTestId("local")).toHaveTextContent("/login"))
+    // O e-mail digitado vai junto, para o "Já tenho conta" vir preenchido.
+    expect(JSON.parse(screen.getByTestId("state").textContent!)).toMatchObject({
+      flashMessage: "Você já tem conta.",
+      email: "maria@example.com",
+    })
+  })
+
+  it("conta_existente no pago anônimo (/api/doacoes) também leva ao /login", async () => {
+    const posts = mockar({ erro: new PastoralApiError("Erro", "conta_existente", "Você já tem conta.", 409) })
+    renderEntrega()
+    await screen.findByLabelText(/como podemos te chamar/i)
+    await preencher()
+    await userEvent.click(await screen.findByRole("radio", { name: /Casa Alfa/ }))
+    await enviar()
+    await waitFor(() => expect(screen.getByTestId("local")).toHaveTextContent("/login"))
+    expect(posts[0]!.path).toBe("/api/doacoes")
+    expect(JSON.parse(screen.getByTestId("state").textContent!)).toMatchObject({ email: "maria@example.com" })
+  })
+
+  it.each([
+    ["gratuito", /gratuito/i],
+    ["pago", /R\$\s?25(?!\d)/],
+  ])("email_descartavel (%s) aparece no campo de e-mail, não no alerta do topo", async (_, oferta) => {
+    const msg = "Use um e-mail que você acessa."
+    mockar({ erro: new PastoralApiError("Erro", "email_descartavel", msg, 400) })
+    renderEntrega()
+    await screen.findByLabelText(/como podemos te chamar/i)
+    await preencher()
+    await escolher(oferta)
+    if (String(oferta).includes("25")) await userEvent.click(await screen.findByRole("radio", { name: /Casa Alfa/ }))
+    await waitFor(() => expect(screen.getByRole("button", { name: /enviar|contribuir/i })).toBeEnabled())
+    await enviar()
+    const erro = await screen.findByText(msg)
+    expect(erro.closest("#erro-email")).not.toBeNull()
+    expect(screen.getByLabelText(/e-mail/i)).toHaveAttribute("aria-invalid", "true")
+    expect(screen.queryByRole("alert")).toBeNull()
   })
 
   it("400 dados_invalidos da instituição aparece no campo", async () => {
@@ -330,7 +368,8 @@ describe("Entrega", () => {
     await waitFor(() => expect(screen.getByTestId("local")).toHaveTextContent("/confirmacao?pedido_id=ped-1"))
     unmount()
 
-    salvarRascunho({ tema: "luto", texto: "Perdi minha mãe", risco: false, consentAceito: true })
+    // Voltou da confirmação (o Pix não cai antes): o rascunho continua lá.
+    expect(lerRascunho()?.texto).toBe("Perdi minha mãe")
     renderEntrega()
     await screen.findByLabelText(/como podemos te chamar/i)
     await preencher()
@@ -398,6 +437,24 @@ describe("Entrega", () => {
     expect(await screen.findByText(/20% da sua contribuição \(R\$\s6,00\)/)).toBeInTheDocument()
     await userEvent.click(screen.getByRole("radio", { name: /Casa Alfa/ }))
     expect(screen.getByText(/Com a sua parte:/)).toHaveTextContent(/\+R\$\s6,00 para Casa Alfa/)
+  })
+
+  it("sem nenhuma instituição com meta, o painel não promete meta antes da escolha", async () => {
+    mockar()
+    renderEntrega()
+    expect(await screen.findByText(/Aqui aparecem a meta dela neste mês/)).toBeInTheDocument()
+    cleanup()
+    mockApiFetch({
+      outras: (path) => {
+        if (path === "/api/instituicoes") return [INSTS[1]]
+        if (path === "/api/metas") return METAS
+        throw new Error(`sem mock: ${path}`)
+      },
+    })
+    renderEntrega()
+    await screen.findByRole("radio", { name: /Sem Meta/ }) // a lista já chegou
+    expect(await screen.findByText("Escolha para onde vai a sua parte. Aqui aparece quanto dela chega à instituição.")).toBeInTheDocument()
+    expect(screen.queryByText(/meta dela neste mês/)).toBeNull()
   })
 
   it("instituição sem meta: só nome e causa, sem barra; gratuito não mostra a parte", async () => {

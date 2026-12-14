@@ -53,6 +53,7 @@ describe("StickyNav", () => {
     const btn = container.querySelector("button")!;
     expect(btn.className).toMatch(/opacity-0/);
     expect(btn.className).toMatch(/pointer-events-none/);
+    expect(btn.className).toMatch(/max-md:hidden/); // no celular não ocupa espaço
     expect(btn.getAttribute("aria-hidden")).toBe("true");
     expect(btn.getAttribute("tabindex")).toBe("-1");
   });
@@ -98,6 +99,19 @@ describe("StickyNav", () => {
     const nomes = within(tabbar).getAllByRole("link").map((a) => a.textContent);
     expect(nomes).toEqual(["Início", "Clamar", "Jornada", "Como funciona"]);
     expect(screen.queryByText(/mural/i)).toBeNull();
+  });
+
+  it.each(["/entrega", "/confirmar", "/confirmado", "/confirmacao"])("tabbar destaca 'Clamar' em %s", (rota) => {
+    render(
+      <MemoryRouter initialEntries={[rota]}>
+        <SessaoProvider>
+          <StickyNav />
+        </SessaoProvider>
+      </MemoryRouter>,
+    );
+    const tabbar = screen.getByRole("navigation", { name: "Atalhos" });
+    expect(within(tabbar).getByRole("link", { name: "Clamar" })).toHaveAttribute("aria-current", "page");
+    expect(within(tabbar).getByRole("link", { name: "Início" })).not.toHaveAttribute("aria-current");
   });
 
   it("tabbar 'Clamar' chama onCtaClick quando existe", () => {

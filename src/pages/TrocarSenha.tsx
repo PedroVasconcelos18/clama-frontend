@@ -83,8 +83,8 @@ export default function TrocarSenha() {
         {/* Logo */}
         <div className="text-center mb-8">
           <Link to="/">
-            <h1 className="font-serif text-clama-gold text-3xl tracking-wide">
-              Clama
+            <h1 className="font-display text-clama-gold text-3xl tracking-wide">
+              Clama<span className="text-white">.</span>
             </h1>
           </Link>
           <p className="text-clama-cream/60 text-sm mt-2">Trocar senha</p>
@@ -180,6 +180,11 @@ export default function TrocarSenha() {
 
         <p className="text-center text-clama-cream/40 text-xs mt-6">
           Sua nova senha deve ter pelo menos 8 caracteres.
+        </p>
+        <p className="text-center mt-4">
+          <Link to="/conta" className="text-clama-gold/80 hover:text-clama-gold text-sm underline underline-offset-4">
+            Voltar para Sua jornada
+          </Link>
         </p>
       </div>
     </main>

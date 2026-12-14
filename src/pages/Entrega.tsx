@@ -21,6 +21,7 @@ import { corpoDoPedido, criarDoacaoAnonima } from "@/lib/api/doacoes"
 import { criarPedidoGratuito } from "@/lib/api/freemium"
 import { Turnstile, getTurnstileSiteKey, type TurnstileInstance } from "@/lib/captcha/turnstile"
 import { formatCurrency, maskCpfCnpj, reaisParaCentavos } from "@/lib/formatters"
+import { algumaTemMeta } from "@/lib/instituicoes"
 import { OFERTAS, ofertaInicial } from "@/lib/ofertas"
 import { limparRascunho, lerRascunho, type Rascunho } from "@/lib/rascunho"
 import { pedidoSchema, type PedidoFormData, type PedidoFormInput } from "@/lib/schemas/pedido"
@@ -192,13 +193,21 @@ function EntregaForm({ rascunho }: { rascunho: Rascunho }) {
       } else {
         await criarPedidoGratuito(corpo, token) // double opt-in: o link vai por e-mail
       }
-      limparRascunho()
+      // O pago guarda o rascunho até o Pix cair (a Confirmação limpa): se o Pix falhar, dá para voltar e editar.
+      if (!pago) limparRascunho()
       if (id) navigate(`/confirmacao?pedido_id=${id}`, { state: { nome: dados.nome } }) // a espera chama pelo nome
       else navigate("/confirmado", { state: { email: dados.email } }) // só em memória, nunca na URL
     } catch (err) {
       const e = err as PastoralApiError
       if (e.code === "conta_existente") {
-        navigate("/login", { state: { flashMessage: e.pastoralMessage, next: "/" } })
+        navigate("/login", { state: { flashMessage: e.pastoralMessage, next: "/", email: dados.email } })
+        return
+      }
+      if (e.code === "email_descartavel") {
+        form.setError("email", { message: e.pastoralMessage }, { shouldFocus: true })
+        setToken("")
+        turnstile.current?.reset()
+        setEnviando(false)
         return
       }
       // 400 dados_invalidos traz a explicação por campo; a instituição aparece no próprio campo.
@@ -374,7 +383,7 @@ function EntregaForm({ rascunho }: { rascunho: Rascunho }) {
                 Editar
               </Link>
             </div>
-            <PainelMeta inst={inst} metas={metas} gratuito={!pago} parte={parte} />
+            <PainelMeta inst={inst} metas={metas} gratuito={!pago} parte={parte} algumaMeta={algumaTemMeta(instituicoes)} />
           </aside>
         </div>
       </main>

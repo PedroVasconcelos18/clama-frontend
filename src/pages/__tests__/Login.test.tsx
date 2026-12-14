@@ -148,11 +148,29 @@ describe("Login (/login)", () => {
     )
     expect(screen.getByText("Você já tem conta. Entre.")).toBeTruthy()
     expect(screen.getByText(/Esqueci minha senha/i).className).toContain("bg-clama-gold")
+    // Contradiria o aviso: o e-mail já tem conta.
+    expect(screen.queryByText(/você não precisa de conta/)).toBeNull()
+  })
+
+  it("com o e-mail no state (conta_existente na entrega), 'Já tenho conta' vem preenchido", () => {
+    mockApiFetch({})
+    render(
+      <MemoryRouter
+        initialEntries={[{ pathname: "/login", state: { flashMessage: "Você já tem conta. Entre.", email: "maria@example.com" } }]}
+      >
+        <SessaoProvider>
+          <Login />
+        </SessaoProvider>
+      </MemoryRouter>,
+    )
+    expect(screen.getByRole("tab", { name: "Já tenho conta" })).toHaveAttribute("aria-selected", "true")
+    expect(screen.getByLabelText("E-mail")).toHaveValue("maria@example.com")
   })
 
   it("sem flash message, Esqueci minha senha é um link discreto", () => {
     mockApiFetch({})
     renderLogin("/login")
+    expect(screen.getByText("Para fazer um clamor e receber a oração, você não precisa de conta.")).toBeTruthy()
     expect(screen.getByText(/Esqueci minha senha/i).className).not.toContain("bg-clama-gold")
   })
 

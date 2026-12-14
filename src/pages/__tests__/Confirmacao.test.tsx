@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import Confirmacao from "../Confirmacao"
 import * as apiModule from "@/lib/api"
 import { PastoralApiError } from "@/lib/api"
+import { lerRascunho, limparRascunho, salvarRascunho } from "@/lib/rascunho"
 
 vi.mock("@/components/clama/StickyNav", () => ({ StickyNav: () => null }))
 vi.mock("@/components/clama/Footer", () => ({ Footer: () => null }))
@@ -32,6 +33,7 @@ function abrir(query = `?pedido_id=${ID}`, state?: unknown) {
       <Routes>
         <Route path="/confirmacao" element={<Confirmacao />} />
         <Route path="/login" element={<p>tela de login</p>} />
+        <Route path="/entrega" element={<p>tela de entrega</p>} />
       </Routes>
     </MemoryRouter>,
   )
@@ -45,6 +47,7 @@ const chamadas = (metodo: string, caminho: string) =>
 describe("Confirmacao", () => {
   beforeEach(() => {
     usuario = null
+    limparRascunho()
     status = { id: ID, status: "AGUARDANDO_PAGAMENTO", valorCentavos: 1000 }
     pix = () => Promise.resolve(PIX)
     spy = mockSpy().mockImplementation(async (path: string, init?: RequestInit) => {
@@ -209,6 +212,38 @@ describe("Confirmacao", () => {
     expect(spy.mock.calls.some(([p]) => p === "/api/pedidos" || p === "/api/doacoes")).toBe(false)
   })
 
+  it("Pix que não saiu: sem 'Escaneie' nem 'Atualizando status...', com 'Tentar de novo' e volta para editar", async () => {
+    salvarRascunho({ tema: null, texto: "Meu clamor", risco: false, consentAceito: true })
+    const msg = "Não conseguimos gerar o Pix agora."
+    pix = () => Promise.reject(new PastoralApiError("Erro", "pagamento_indisponivel", msg, 503))
+    abrir()
+    expect(await screen.findByText(msg)).toBeInTheDocument()
+    expect(screen.queryByText(/Escaneie o QR code/)).toBeNull()
+    expect(screen.queryByText("Atualizando status...")).toBeNull()
+    expect(screen.getByRole("button", { name: "Tentar de novo" })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole("link", { name: "Voltar e editar meu clamor" }))
+    expect(screen.getByText("tela de entrega")).toBeInTheDocument()
+  })
+
+  it("Pix que não saiu e sem rascunho: não oferece voltar para editar", async () => {
+    pix = () => Promise.reject(new PastoralApiError("Erro", "pagamento_indisponivel", "Sem Pix.", 503))
+    abrir()
+    expect(await screen.findByText("Sem Pix.")).toBeInTheDocument()
+    expect(screen.queryByRole("link", { name: "Voltar e editar meu clamor" })).toBeNull()
+  })
+
+  it("o rascunho do pedido pago fica enquanto aguarda o pagamento e sai quando o pagamento cai", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    salvarRascunho({ tema: null, texto: "Meu clamor", risco: false, consentAceito: true })
+    abrir()
+    expect(await screen.findByText(PIX.copiaECola)).toBeInTheDocument()
+    expect(lerRascunho()).not.toBeNull()
+    status.status = "PAGO"
+    await act(() => vi.advanceTimersByTimeAsync(5000))
+    await screen.findByRole("heading", { name: "Seu clamor foi recebido." })
+    expect(lerRascunho()).toBeNull()
+  })
+
   it("pedido inexistente mostra o 404 pastoral", async () => {
     spy.mockRejectedValue(
       new PastoralApiError("Erro", "pedido_nao_encontrado", "Não encontramos esse pedido.", 404),
@@ -282,7 +317,7 @@ describe("Confirmacao", () => {
       const oracao = await screen.findByText("Senhor, ouve o clamor.")
       expect(oracao.closest("[data-imprimir]")).not.toBeNull()
       expect(screen.getByText("Escrita com ajuda de IA a partir das suas palavras.")).toBeInTheDocument()
-      await userEvent.click(screen.getByRole("button", { name: "Baixar em PDF" }))
+      await userEvent.click(screen.getByRole("button", { name: "Imprimir ou salvar em PDF" }))
       expect(imprimir).toHaveBeenCalledOnce()
       expect(screen.getAllByRole("link", { name: /whatsapp/i }).length).toBeGreaterThan(0)
       expect(document.body.textContent).not.toMatch(/Marta|intercessor/i)
@@ -341,7 +376,11 @@ describe("Confirmacao", () => {
     it("freemiumComContaJaExistenteMandaEntrar", async () => {
       enviada()
       abrir(`?pedido_id=${ID}`, { tokenDeSenha: null })
-      expect(await screen.findByText("Se você já tem senha no Clama, entre para guardar esta oração.")).toBeInTheDocument()
+      expect(
+        await screen.findByText(
+          'Se você já tem senha no Clama, entre para guardar esta oração. Ainda não criou? Use "Esqueci minha senha" na tela de entrar.',
+        ),
+      ).toBeInTheDocument()
       expect(screen.getByRole("link", { name: /entrar/i })).toHaveAttribute("href", "/login?aba=entrar")
       expect(screen.queryByText(/link para criar a sua/)).not.toBeInTheDocument()
     })
@@ -363,6 +402,12 @@ describe("Confirmacao", () => {
       expect(screen.getByText("Em oração")).toBeInTheDocument()
       expect(screen.getByText(/ajuda de IA/)).toBeInTheDocument()
       expect(screen.getByRole("list", { name: "Etapas" })).toBeInTheDocument()
+    })
+
+    it("sem estado nem sessão usa o primeiroNome do pedido (link do freemium)", async () => {
+      status = { id: ID, status: "GERANDO_ORACAO", primeiroNome: "Bia" }
+      abrir(`?pedido_id=${ID}`, { tokenDeSenha: "tk" })
+      expect(await screen.findByRole("heading", { level: 1, name: "Seu clamor foi recebido, Bia." })).toBeInTheDocument()
     })
 
     it("sem nome no estado usa o primeiro nome da sessão", async () => {

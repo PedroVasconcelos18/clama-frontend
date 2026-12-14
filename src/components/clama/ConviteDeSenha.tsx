@@ -79,7 +79,8 @@ export function ConviteDeSenha({ tokenDeSenha, jaTemConta = false }: { tokenDeSe
         </form>
       ) : jaTemConta ? (
         <p className="font-sans text-[#666] text-[0.95rem]">
-          Se você já tem senha no Clama, entre para guardar esta oração.{" "}
+          Se você já tem senha no Clama, entre para guardar esta oração. Ainda não criou? Use "Esqueci minha senha" na
+          tela de entrar.{" "}
           <Link to="/login?aba=entrar" className="underline font-semibold">
             Entrar
           </Link>

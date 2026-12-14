@@ -100,6 +100,8 @@ test("5: o mesmo e-mail de novo vai ao /login com a mensagem e o 'Esqueci minha 
   await expect(page).toHaveURL(/\/login$/)
   await expect(page.getByText("Você já tem conta com a gente. Faça login pra fazer um novo pedido.")).toBeVisible()
   await expect(page.getByRole("button", { name: "Esqueci minha senha" })).toHaveClass(/bg-clama-gold/)
+  await expect(page.locator("#email")).toHaveValue(PESSOA.email) // o e-mail digitado na entrega já vem preenchido
+  await expect(page.getByText("você não precisa de conta")).toHaveCount(0)
 })
 
 test("6: outro e-mail com o mesmo CPF recebe o 409", async ({ page }) => {
@@ -116,7 +118,9 @@ test("7: o mesmo link de confirmação de novo leva de volta à oração, sem ou
   await expect(page).toHaveURL(/\/confirmacao\?pedido_id=[0-9a-f-]{36}$/)
   await expect(page.getByRole("heading", { name: "Sua oração", exact: true })).toBeVisible({ timeout: 30_000 })
   await expect(page.getByText(ORACAO_PADRAO, { exact: true })).toBeVisible()
-  await expect(page.getByText("Se você já tem senha no Clama, entre para guardar esta oração.")).toBeVisible()
+  await expect(
+    page.getByText('Se você já tem senha no Clama, entre para guardar esta oração. Ainda não criou? Use "Esqueci minha senha" na tela de entrar.'),
+  ).toBeVisible()
   await expect(page.getByLabel("Crie uma senha")).toHaveCount(0)
 })
 
