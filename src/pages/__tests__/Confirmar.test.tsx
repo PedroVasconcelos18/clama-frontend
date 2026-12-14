@@ -149,7 +149,7 @@ describe("Confirmar (/confirmar)", () => {
       new PastoralApiError(
         "Conflict",
         "freemium_ja_usado",
-        "Você já recebeu sua oração gratuita.",
+        "A oração gratuita já foi usada com estes dados. Para fazer um novo pedido, escolha uma das contribuições.",
         409,
       ),
     );
@@ -162,7 +162,7 @@ describe("Confirmar (/confirmar)", () => {
 
     await waitFor(() =>
       expect(
-        screen.getByText(/Você já recebeu sua oração gratuita\./i),
+        screen.getByText(/A oração gratuita já foi usada com estes dados\./i),
       ).toBeInTheDocument(),
     );
   });

@@ -66,7 +66,7 @@ test("cliente em /admin/login e recusado e fica sem sessão", async ({ page }) =
 
 test("senha errada mostra a mensagem do servidor", async ({ page }) => {
   await entrar(page, "/login", CLIENTE, "senha-errada-xyz")
-  await expect(page.getByText("Email ou senha inválidos.").first()).toBeVisible()
+  await expect(page.getByText("E-mail ou senha inválidos.").first()).toBeVisible()
   await expect(page).toHaveURL(/\/login/)
 })
 

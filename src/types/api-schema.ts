@@ -1936,6 +1936,7 @@ export interface components {
             mensagemPastoral?: string;
             oracaoGerada?: string;
             plano?: string;
+            primeiroNome?: string;
             /** @enum {string} */
             status?: "AGUARDANDO_PAGAMENTO" | "PAGO" | "GERANDO_ORACAO" | "ORACAO_GERADA" | "ENVIADA" | "AGUARDANDO_NOVA_TENTATIVA" | "ERRO" | "AGUARDANDO_CONFIRMACAO_EMAIL" | "CONFIRMACAO_EXPIRADA";
             /** Format: int64 */

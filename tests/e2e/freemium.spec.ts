@@ -98,18 +98,19 @@ test("5: o mesmo e-mail de novo vai ao /login com a mensagem e o 'Esqueci minha 
   const resposta = await pedirGratis(page, PESSOA)
   expect((await resposta).status()).toBe(409)
   await expect(page).toHaveURL(/\/login$/)
-  await expect(page.getByText("Você já tem conta com a gente. Faça login pra fazer um novo pedido.")).toBeVisible()
+  await expect(page.getByText(/^Você já tem conta com a gente\. Entre para fazer um novo pedido\./)).toBeVisible()
   await expect(page.getByRole("button", { name: "Esqueci minha senha" })).toHaveClass(/bg-clama-gold/)
   await expect(page.locator("#email")).toHaveValue(PESSOA.email) // o e-mail digitado na entrega já vem preenchido
   await expect(page.getByText("você não precisa de conta")).toHaveCount(0)
 })
 
-test("6: outro e-mail com o mesmo CPF recebe o 409", async ({ page }) => {
+test("6: outro e-mail com o mesmo CPF recebe o 409 neutro, sem revelar a conta", async ({ page }) => {
   const resposta = await pedirGratis(page, OUTRA)
   expect((await resposta).status()).toBe(409)
-  expect((await (await resposta).json()).codigo).toBe("conta_existente")
-  await expect(page).toHaveURL(/\/login$/)
-  await expect(page.getByText(/Você já tem conta com a gente/)).toBeVisible()
+  expect((await (await resposta).json()).codigo).toBe("freemium_ja_usado")
+  await expect(page).toHaveURL(/\/entrega$/)
+  await expect(page.getByText(/A oração gratuita já foi usada com estes dados/)).toBeVisible()
+  await expect(page.getByText(/Você já tem conta com a gente/)).toHaveCount(0)
 })
 
 test("7: o mesmo link de confirmação de novo leva de volta à oração, sem outro convite de senha", async ({ page }) => {
