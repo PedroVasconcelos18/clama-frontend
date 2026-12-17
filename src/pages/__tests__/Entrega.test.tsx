@@ -352,6 +352,44 @@ describe("Entrega", () => {
     expect(await screen.findByText("Escolha uma instituição.")).toBeInTheDocument()
   })
 
+  it("mural: padrão é Só eu; no mural sem consentimento não envia, com consentimento envia a escolha", async () => {
+    const posts = mockar({ usuario: usuarioFixture })
+    renderEntrega()
+    await waitFor(() => expect(screen.getByLabelText(/como podemos te chamar/i)).toHaveValue("Pedro"))
+    expect(screen.getByRole("radio", { name: /Só eu/ })).toHaveAttribute("aria-checked", "true")
+    await userEvent.type(screen.getByLabelText(/cpf/i), CPF)
+    await escolher(/gratuito/i)
+    await escolher(/No mural, com meu nome/)
+    const caixa = screen.getByRole("checkbox", { name: /públicos no mural/ })
+    expect(caixa).not.toBeChecked()
+    await enviar()
+    expect(await screen.findByText(/marque que você concorda/)).toBeInTheDocument()
+    expect(posts).toHaveLength(0)
+    await userEvent.click(caixa)
+    await enviar()
+    await waitFor(() => expect(posts).toHaveLength(1))
+    expect(posts[0]!.corpo).toMatchObject({ mural: "COM_NOME", muralConsentimento: true })
+  })
+
+  it("mural: Só eu manda SO_EU sem consentimento", async () => {
+    const posts = mockar({ usuario: usuarioFixture })
+    renderEntrega()
+    await waitFor(() => expect(screen.getByLabelText(/como podemos te chamar/i)).toHaveValue("Pedro"))
+    await userEvent.type(screen.getByLabelText(/cpf/i), CPF)
+    await escolher(/gratuito/i)
+    await enviar()
+    await waitFor(() => expect(posts).toHaveLength(1))
+    expect(posts[0]!.corpo).toMatchObject({ mural: "SO_EU", muralConsentimento: false })
+  })
+
+  it("mural: com risco na triagem a escolha nem aparece", async () => {
+    salvarRascunho({ tema: "luto", texto: "Perdi minha mãe", risco: true, consentAceito: true })
+    mockar()
+    renderEntrega()
+    await screen.findByLabelText(/como podemos te chamar/i)
+    expect(screen.queryByRole("radiogroup", { name: /Quem pode ver/ })).toBeNull()
+  })
+
   it("não tem checkbox de consentimento (o aceite veio do clamor)", async () => {
     mockar()
     renderEntrega()

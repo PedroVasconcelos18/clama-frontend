@@ -19,6 +19,7 @@ import { PastoralApiError, apiFetch } from "@/lib/api"
 import { buscarMetas, type Metas } from "@/lib/api/metas"
 import { corpoDoPedido, criarDoacaoAnonima } from "@/lib/api/doacoes"
 import { criarPedidoGratuito } from "@/lib/api/freemium"
+import { VisibilidadeDoClamor, type Visibilidade } from "@/components/clama/VisibilidadeDoClamor"
 import { Turnstile, getTurnstileSiteKey, type TurnstileInstance } from "@/lib/captcha/turnstile"
 import { formatCurrency, maskCpfCnpj, reaisParaCentavos } from "@/lib/formatters"
 import { OFERTAS, ofertaInicial } from "@/lib/ofertas"
@@ -30,6 +31,7 @@ import type { PedidoCriado, StatusPublico } from "@/types/pedido-status.types"
 
 const MSG_LIVRE = "O valor mínimo é R$ 1,00. Se preferir, escolha Gratuito."
 const MSG_GENERICA = "Algo não saiu como o esperado. Tente novamente."
+const MSG_MURAL = "Para levar seu clamor ao mural, marque que você concorda. Ou escolha \"Só eu\"."
 
 // Protótipo: `input.field`, `.lbl`, `.on-cream .err`, `.summary`.
 const campo =
@@ -108,6 +110,9 @@ function EntregaForm({ rascunho }: { rascunho: Rascunho }) {
   const [erroInst, setErroInst] = useState<string | null>(null)
   const [erroEnvio, setErroEnvio] = useState<string | null>(null)
   const [enviando, setEnviando] = useState(false)
+  const [visibilidade, setVisibilidade] = useState<Visibilidade>("SO_EU")
+  const [consentMural, setConsentMural] = useState(false)
+  const [erroMural, setErroMural] = useState<string | null>(null)
   const [token, setToken] = useState("")
   const turnstile = useRef<TurnstileInstance>(null)
 
@@ -147,6 +152,9 @@ function EntregaForm({ rascunho }: { rascunho: Rascunho }) {
   const parte = pago && percentual != null ? Math.floor((valor * percentual) / 100) : 0
   const inst = instituicoes.find((i) => i.id === instId) ?? null
   const mostrarCvv = rascunho.risco !== false
+  // A triagem da tela anterior viu risco: o clamor não vai ao mural (a API também barra).
+  const podeMural = rascunho.risco !== true
+  const mural = podeMural ? visibilidade : "SO_EU"
 
   const rotuloEnvio =
     oferta.valorCentavos === 0 ? "Enviar meu clamor" : valor > 0 ? `Contribuir com ${formatCurrency(valor)} e enviar` : "Contribuir e enviar"
@@ -164,7 +172,7 @@ function EntregaForm({ rascunho }: { rascunho: Rascunho }) {
     }
     setEnviando(true)
     setErroEnvio(null)
-    const base = corpoDoPedido(dados, rascunho)
+    const base = { ...corpoDoPedido(dados, rascunho), mural, muralConsentimento: mural !== "SO_EU" && consentMural }
     const corpo = pago ? { ...base, valorCentavos: valor, instituicao: instId ?? undefined } : base
     try {
       let id: string | undefined
@@ -207,10 +215,11 @@ function EntregaForm({ rascunho }: { rascunho: Rascunho }) {
         return
       }
       // 400 dados_invalidos traz a explicação por campo; a instituição aparece no próprio campo.
-      const { instituicao, ...outros } = e.campos ?? {}
+      const { instituicao, muralConsentimento, ...outros } = e.campos ?? {}
       const resto = Object.values(outros).join(" ")
       if (instituicao) setErroInst(instituicao)
-      if (!instituicao || resto) setErroEnvio(resto || e.pastoralMessage || MSG_GENERICA)
+      if (muralConsentimento) setErroMural(muralConsentimento)
+      if (!(instituicao || muralConsentimento) || resto) setErroEnvio(resto || e.pastoralMessage || MSG_GENERICA)
       setToken("") // o token do Turnstile é de uso único
       turnstile.current?.reset()
       setEnviando(false)
@@ -219,7 +228,9 @@ function EntregaForm({ rascunho }: { rascunho: Rascunho }) {
 
   function aoEnviar(e: React.FormEvent) {
     const oferaOk = validarOferta()
-    void form.handleSubmit((d) => (oferaOk ? enviar(d) : undefined))(e)
+    const muralOk = mural === "SO_EU" || consentMural
+    setErroMural(muralOk ? null : MSG_MURAL)
+    void form.handleSubmit((d) => (oferaOk && muralOk ? enviar(d) : undefined))(e)
   }
 
   return (
@@ -296,6 +307,22 @@ function EntregaForm({ rascunho }: { rascunho: Rascunho }) {
             </div>
 
             {mostrarCvv && <AvisoCvv />}
+
+            {podeMural && (
+              <VisibilidadeDoClamor
+                valor={visibilidade}
+                aoMudar={(v) => {
+                  setVisibilidade(v)
+                  setErroMural(null)
+                }}
+                consentimento={consentMural}
+                aoConsentir={(v) => {
+                  setConsentMural(v)
+                  if (v) setErroMural(null)
+                }}
+                erro={erroMural}
+              />
+            )}
 
             <section className="mt-2.5 flex flex-col gap-3">
               <h2 className="font-display text-[32px] leading-[1.05]">Sua contribuição</h2>

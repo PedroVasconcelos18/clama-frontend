@@ -1665,6 +1665,8 @@ export interface components {
             idade?: number;
             /** Format: int64 */
             instituicao?: number;
+            mural?: string;
+            muralConsentimento?: boolean;
             nome: string;
             pedidoOracao?: string;
             /** Format: int64 */

@@ -253,7 +253,7 @@ export default function Privacidade() {
 
           <h3 className="font-serif text-clama-night text-lg mt-6 mb-3">13.C.1 Publicação só por escolha do Usuário</h3>
           <p className="text-clama-night/80 mb-4">
-            O pedido de oração nunca é publicado automaticamente. O Usuário com conta pode, depois de receber a oração, abrir um trecho do seu clamor ao mural de intercessão. Esse trecho é escrito ou editado pelo próprio Usuário e é uma cópia separada: o texto original do pedido continua protegido e não é exibido. Como o trecho pode revelar convicção religiosa e, às vezes, dados de saúde, a publicação depende de consentimento específico e destacado (art. 11, I, da LGPD), dado numa caixa própria, desmarcada por padrão, com registro da data e da versão do consentimento.
+            O pedido de oração só vai ao mural de intercessão se o Usuário escolher. A escolha pode ser feita ao enviar o pedido (“Quem pode ver seu clamor?”, com “Só eu” marcado por padrão) ou depois, na jornada. O que vai ao mural é uma cópia separada do texto do clamor, que o Usuário pode editar na jornada; o texto original do pedido continua protegido. Quando a escolha é feita no envio, a cópia só é criada depois que a oração fica pronta e a triagem automática de crise termina sem risco. Como o trecho pode revelar convicção religiosa e, às vezes, dados de saúde, a publicação depende de consentimento específico e destacado (art. 11, I, da LGPD), dado numa caixa própria, desmarcada por padrão, com registro da data e da versão do consentimento.
           </p>
 
           <h3 className="font-serif text-clama-night text-lg mt-6 mb-3">13.C.2 O que fica visível</h3>
