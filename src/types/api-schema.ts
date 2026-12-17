@@ -356,6 +356,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/mural": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["filaDoMural"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/mural/{id}/aprovar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["aprovarNoMural"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/mural/{id}/recusar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["recusarNoMural"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/pedidos": {
         parameters: {
             query?: never;
@@ -1012,6 +1060,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/mural": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["verMural"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/mural/meus": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["meusNoMural"];
+        put?: never;
+        post: operations["publicarNoMural"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/mural/meus/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["revogarDoMural"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/mural/{id}/denuncia": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["denunciarNoMural"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/mural/{id}/oracoes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["orarNoMural"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/pedidos": {
         parameters: {
             query?: never;
@@ -1159,6 +1287,9 @@ export interface components {
             /** @enum {string} */
             papel?: "CLIENTE" | "ADMIN" | "SUPERUSUARIO";
         };
+        AprovacaoNoMural: {
+            trecho?: string;
+        };
         Arrecadado: {
             /** Format: int64 */
             arrecadadoCentavos?: number;
@@ -1206,8 +1337,37 @@ export interface components {
         BuscaLgpd: {
             email: string;
         };
+        CartaoDoMural: {
+            autor?: string;
+            /** Format: int64 */
+            id?: number;
+            meu?: boolean;
+            /** Format: int64 */
+            oracoes?: number;
+            orei?: boolean;
+            /** Format: date-time */
+            publicadoEm?: string;
+            tema?: string;
+            trecho?: string;
+        };
         Clamor: {
             texto: string;
+        };
+        ClamorParaAdmin: {
+            autor?: string;
+            comNome?: boolean;
+            /** Format: date-time */
+            criadoEm?: string;
+            denunciado?: boolean;
+            /** Format: int64 */
+            id?: number;
+            motivoRecusa?: string;
+            /** Format: date-time */
+            publicadoEm?: string;
+            sinalizado?: boolean;
+            status?: string;
+            tema?: string;
+            trecho?: string;
         };
         CobrancaDoPedido: {
             /** Format: date-time */
@@ -1433,6 +1593,25 @@ export interface components {
             /** Format: int32 */
             percentual?: number;
         };
+        MeuClamor: {
+            comNome?: boolean;
+            /** Format: date-time */
+            expiraEm?: string;
+            /** Format: int64 */
+            id?: number;
+            motivoRecusa?: string;
+            /** Format: int64 */
+            oracoes?: number;
+            palavras?: {
+                [key: string]: number;
+            };
+            /** Format: uuid */
+            pedidoId?: string;
+            /** Format: date-time */
+            publicadoEm?: string;
+            status?: string;
+            trecho?: string;
+        };
         MudancaDeInstituicao: {
             ativo?: boolean;
             causa?: string;
@@ -1507,6 +1686,15 @@ export interface components {
             /** Format: int64 */
             valorCentavos: number;
         };
+        OracaoNoMural: {
+            /** Format: int64 */
+            oracoes?: number;
+            orei?: boolean;
+        };
+        OracaoPedida: {
+            /** Format: int32 */
+            palavra?: number;
+        };
         PageMetadata: {
             /** Format: int64 */
             number: number;
@@ -1556,6 +1744,11 @@ export interface components {
         PagedModelUsuarioAdminItem: {
             content: components["schemas"]["UsuarioAdminItem"][];
             page: components["schemas"]["PageMetadata"];
+        };
+        PaginaDoMural: {
+            itens?: components["schemas"]["CartaoDoMural"][];
+            /** Format: int64 */
+            oracoesHoje?: number;
         };
         ParaAdmin: {
             conteudo?: string;
@@ -1794,6 +1987,13 @@ export interface components {
             simples: string;
             sistema: string;
         };
+        PublicacaoNoMural: {
+            comNome?: boolean;
+            consentimento?: boolean;
+            /** Format: uuid */
+            pedidoId?: string;
+            trecho?: string;
+        };
         QuitacaoEmLote: {
             ate: string;
             comprovante: string;
@@ -1810,6 +2010,9 @@ export interface components {
             quantidade?: number;
             /** Format: int64 */
             totalCentavos?: number;
+        };
+        RecusaNoMural: {
+            motivo?: string;
         };
         RedefinicaoDeSenhaPedido: {
             novaSenha: string;
@@ -2661,6 +2864,76 @@ export interface operations {
                 content: {
                     "*/*": components["schemas"]["ResumoDePedidos"];
                 };
+            };
+        };
+    };
+    filaDoMural: {
+        parameters: {
+            query?: {
+                status?: "PENDENTE" | "PUBLICADO" | "RECUSADO";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ClamorParaAdmin"][];
+                };
+            };
+        };
+    };
+    aprovarNoMural: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["AprovacaoNoMural"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    recusarNoMural: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecusaNoMural"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -3779,6 +4052,138 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["Metas"];
+                };
+            };
+        };
+    };
+    verMural: {
+        parameters: {
+            query?: {
+                tema?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PaginaDoMural"];
+                };
+            };
+        };
+    };
+    meusNoMural: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MeuClamor"][];
+                };
+            };
+        };
+    };
+    publicarNoMural: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PublicacaoNoMural"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MeuClamor"];
+                };
+            };
+        };
+    };
+    revogarDoMural: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    denunciarNoMural: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    orarNoMural: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["OracaoPedida"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OracaoNoMural"];
                 };
             };
         };

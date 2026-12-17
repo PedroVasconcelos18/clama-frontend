@@ -18,6 +18,7 @@ import TrocarSenha from "@/pages/TrocarSenha"
 import RedefinirSenha from "@/pages/RedefinirSenha"
 import DefinirSenha from "@/pages/DefinirSenha"
 import MinhaConta from "@/pages/MinhaConta"
+import Mural from "@/pages/Mural"
 import AdminLogin from "@/pages/admin/AdminLogin"
 import AdminLayout from "@/layouts/AdminLayout"
 import DashboardPage from "@/pages/admin/DashboardPage"
@@ -38,6 +39,7 @@ const BlogCommentsPage = lazy(
   () => import("@/pages/admin/blog/BlogCommentsPage"),
 )
 const BlogBannedPage = lazy(() => import("@/pages/admin/blog/BlogBannedPage"))
+const MuralAdminPage = lazy(() => import("@/pages/admin/MuralAdminPage"))
 
 function LazyAdmin({ children }: { children: React.ReactNode }) {
   return <Suspense fallback={null}>{children}</Suspense>
@@ -76,6 +78,7 @@ export default function App() {
         <Route path="/confirmado" element={<Confirmado />} />
         <Route path="/confirmacao" element={<Confirmacao />} />
         <Route path="/como-funciona" element={<ComoFunciona />} />
+        <Route path="/mural" element={<Mural />} />
         <Route path="/privacidade" element={<Privacidade />} />
         <Route path="/termos" element={<Termos />} />
         <Route path="/_dev/showcase" element={<DevShowcase />} />
@@ -117,6 +120,14 @@ export default function App() {
             element={
               <LazyAdmin>
                 <BlogCommentsPage />
+              </LazyAdmin>
+            }
+          />
+          <Route
+            path="mural"
+            element={
+              <LazyAdmin>
+                <MuralAdminPage />
               </LazyAdmin>
             }
           />

@@ -20,6 +20,7 @@ import {
   Menu,
   X,
   LogOut,
+  HeartHandshake,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
@@ -38,6 +39,7 @@ const navItems = [
     label: "Comentários",
   },
   { to: "/admin/blog/banidos", icon: UserX, label: "Banidos" },
+  { to: "/admin/mural", icon: HeartHandshake, label: "Mural" },
   { to: "/admin/repasses", icon: Banknote, label: "Repasses" },
   { to: "/admin/relatorios", icon: FileSpreadsheet, label: "Relatórios" },
   { to: "/admin/tarefas", icon: ListChecks, label: "Tarefas" },

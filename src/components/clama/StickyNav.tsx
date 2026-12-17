@@ -74,6 +74,9 @@ export function StickyNav({ onCtaClick, showCta = true, onAfterLogout }: StickyN
             <NavLink to="/" end className={navLink}>
               Fazer um clamor
             </NavLink>
+            <NavLink to="/mural" className={navLink}>
+              Mural
+            </NavLink>
             <NavLink to="/como-funciona" className={navLink}>
               Como funciona
             </NavLink>
@@ -144,7 +147,7 @@ export function StickyNav({ onCtaClick, showCta = true, onAfterLogout }: StickyN
       {/* Tabbar do celular (<768px). O Footer reserva o espaço dela. */}
       <nav
         aria-label="Atalhos"
-        className="fixed inset-x-0 bottom-0 z-[25] grid grid-cols-4 border-t border-clama-line bg-[rgba(17,7,32,.96)] pb-[env(safe-area-inset-bottom,0px)] pl-[max(8px,env(safe-area-inset-left,0px))] pr-[max(8px,env(safe-area-inset-right,0px))] backdrop-blur-[10px] md:hidden"
+        className="fixed inset-x-0 bottom-0 z-[25] grid grid-cols-5 border-t border-clama-line bg-[rgba(17,7,32,.96)] pb-[env(safe-area-inset-bottom,0px)] pl-[max(8px,env(safe-area-inset-left,0px))] pr-[max(8px,env(safe-area-inset-right,0px))] backdrop-blur-[10px] md:hidden"
       >
         <Link to="/" aria-current={pathname === "/" ? "page" : undefined} className={tab(pathname === "/")}>
           <svg {...icone}>
@@ -169,6 +172,12 @@ export function StickyNav({ onCtaClick, showCta = true, onAfterLogout }: StickyN
             <path d="M13.5 6.5l4 4" />
           </svg>
           Clamar
+        </Link>
+        <Link to="/mural" aria-current={pathname === "/mural" ? "page" : undefined} className={tab(pathname === "/mural")}>
+          <svg {...icone}>
+            <path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z" />
+          </svg>
+          Mural
         </Link>
         <Link
           to="/conta"

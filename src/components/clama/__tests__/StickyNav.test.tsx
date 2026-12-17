@@ -93,12 +93,12 @@ describe("StickyNav", () => {
     expect(screen.queryByRole("link", { name: "Entrar" })).toBeNull();
   });
 
-  it("tabbar tem 4 atalhos e nenhum Mural", () => {
+  it("tabbar tem 5 atalhos, com o Mural (Onda 2)", () => {
     renderNav();
     const tabbar = screen.getByRole("navigation", { name: "Atalhos" });
     const nomes = within(tabbar).getAllByRole("link").map((a) => a.textContent);
-    expect(nomes).toEqual(["Início", "Clamar", "Jornada", "Como funciona"]);
-    expect(screen.queryByText(/mural/i)).toBeNull();
+    expect(nomes).toEqual(["Início", "Clamar", "Mural", "Jornada", "Como funciona"]);
+    expect(within(tabbar).getByRole("link", { name: "Mural" })).toHaveAttribute("href", "/mural");
   });
 
   it.each(["/entrega", "/confirmar", "/confirmado", "/confirmacao"])("tabbar destaca 'Clamar' em %s", (rota) => {

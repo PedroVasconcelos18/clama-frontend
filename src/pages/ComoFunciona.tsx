@@ -46,7 +46,7 @@ const FAQ = [
   ],
   [
     "Meu clamor fica público?",
-    "Não. Seu clamor não é publicado em lugar nenhum. Ele aparece para você na sua jornada; só a equipe do Clama e a IA que ajuda a escrever sua oração o veem, para cuidar do seu pedido.",
+    "Só se você quiser. Seu clamor aparece para você na sua jornada; só a equipe do Clama e a IA que ajuda a escrever sua oração o veem, para cuidar do seu pedido. Depois de receber a oração, você pode abrir um trecho ao mural de intercessão, anônimo ou com seu nome. Nossa equipe lê antes de publicar, e ele sai do mural em 30 dias ou quando você tirar.",
   ],
   [
     "Vou receber muitas mensagens?",

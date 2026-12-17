@@ -140,10 +140,10 @@ describe("Landing", () => {
     expect(screen.queryByRole("heading", { name: "Metas do mês" })).toBeNull()
   })
 
-  it("não tem o contador de orações nem prévia do mural", () => {
+  it("não tem o contador de orações nem prévia do mural (o mural só aparece no menu)", () => {
     renderLanding()
     expect(screen.queryByText(/orações feitas hoje/i)).toBeNull()
-    expect(screen.queryByText(/mural/i)).toBeNull()
+    expect(within(screen.getByRole("main")).queryByText(/mural/i)).toBeNull()
   })
 
   it("tem main#conteudo e o h1 focável", () => {

@@ -2,8 +2,8 @@ import { Link } from "react-router-dom"
 import { StickyNav } from "@/components/clama/StickyNav"
 import { Footer } from "@/components/clama/Footer"
 
-const VERSAO = "1.0"
-const DATA_VIGENCIA = "abril de 2026"
+const VERSAO = "1.1"
+const DATA_VIGENCIA = "dezembro de 2026"
 
 export default function Privacidade() {
   return (
@@ -248,6 +248,34 @@ export default function Privacidade() {
             <a href="mailto:privacidade@clama.me" className="text-clama-accent hover:underline">privacidade@clama.me</a>.
           </p>
 
+          {/* Seção 13C — Mural de intercessão (v2, Onda 2) */}
+          <h2 className="font-serif text-clama-night text-xl mt-10 mb-4">13.C Mural de Intercessão</h2>
+
+          <h3 className="font-serif text-clama-night text-lg mt-6 mb-3">13.C.1 Publicação só por escolha do Usuário</h3>
+          <p className="text-clama-night/80 mb-4">
+            O pedido de oração nunca é publicado automaticamente. O Usuário com conta pode, depois de receber a oração, abrir um trecho do seu clamor ao mural de intercessão. Esse trecho é escrito ou editado pelo próprio Usuário e é uma cópia separada: o texto original do pedido continua protegido e não é exibido. Como o trecho pode revelar convicção religiosa e, às vezes, dados de saúde, a publicação depende de consentimento específico e destacado (art. 11, I, da LGPD), dado numa caixa própria, desmarcada por padrão, com registro da data e da versão do consentimento.
+          </p>
+
+          <h3 className="font-serif text-clama-night text-lg mt-6 mb-3">13.C.2 O que fica visível</h3>
+          <p className="text-clama-night/80 mb-4">
+            No mural aparecem o trecho, o tema do clamor, há quanto tempo foi publicado, o número de orações recebidas e, somente se o Usuário escolher, o seu nome de exibição (o mesmo dos comentários do blog). Na opção anônima, nenhum dado que identifique o Usuário é exibido. Quem ora pelo clamor não é revelado ao autor: o autor vê apenas a quantidade de orações e as frases prontas recebidas.
+          </p>
+
+          <h3 className="font-serif text-clama-night text-lg mt-6 mb-3">13.C.3 Moderação</h3>
+          <p className="text-clama-night/80 mb-4">
+            Todo trecho é lido pela equipe do Clama antes de ir ao ar. A equipe pode editar o trecho para retirar nomes de terceiros, contatos ou lugares, ou recusá-lo informando o motivo. Pedidos em que a triagem automática de crise identificou risco não são publicados. Qualquer pessoa com conta pode denunciar um clamor, que sai do mural até nova leitura da equipe.
+          </p>
+
+          <h3 className="font-serif text-clama-night text-lg mt-6 mb-3">13.C.4 Prazo e revogação</h3>
+          <p className="text-clama-night/80 mb-4">
+            O trecho fica no mural por até 30 (trinta) dias e é então apagado, junto com as orações registradas nele. O Usuário pode retirar o consentimento a qualquer momento na <Link to="/conta" className="text-clama-accent hover:underline">sua jornada</Link>, o que tira o clamor do mural na hora e apaga o trecho. A exclusão da conta também apaga o trecho e as orações feitas pelo Usuário no mural.
+          </p>
+
+          <h3 className="font-serif text-clama-night text-lg mt-6 mb-3">13.C.5 Orações no mural</h3>
+          <p className="text-clama-night/80 mb-6">
+            Para orar por um clamor do mural é preciso ter conta. O Clama registra qual conta orou por qual clamor, a frase pronta escolhida (se houver) e a data, para contar as orações e impedir repetições. Esses registros não são exibidos a ninguém de forma individual.
+          </p>
+
           {/* Seção 14 */}
           <h2 className="font-serif text-clama-night text-xl mt-10 mb-4">14. Legislação Aplicável e Foro</h2>
           <p className="text-clama-night/80 mb-4">
@@ -263,7 +291,7 @@ export default function Privacidade() {
               Clama Plataforma de Conteúdo Digital
             </p>
             <p className="text-clama-night/60 text-sm mb-2">
-              Política de Privacidade e Proteção de Dados — Versão {VERSAO} — Abril de 2026
+              Política de Privacidade e Proteção de Dados — Versão {VERSAO} — Dezembro de 2026
             </p>
             <p className="text-clama-night/60 text-sm">
               <a href="mailto:privacidade@clama.me" className="text-clama-accent hover:underline">privacidade@clama.me</a>{" "}

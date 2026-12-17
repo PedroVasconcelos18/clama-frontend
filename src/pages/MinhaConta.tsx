@@ -19,13 +19,15 @@ import type { PedidoDaConta } from "@/types/pedido-customer.types"
 import type { components } from "@/types/api-schema"
 import { formatCurrency } from "@/lib/formatters"
 import { TEMAS } from "@/lib/temas"
+import { MuralDoPedido } from "@/components/clama/MuralDoPedido"
+import type { MeuClamor } from "@/lib/api/mural"
 
 /**
  * "Sua jornada" (v2) no visual do protótipo (`V.jornada`): faixa creme, "Meus clamores"
  * com o texto do clamor (some com a purga de 30 dias) e a oração entregue.
  * Deslogado vê a prévia (`jornadaPreview()`) em vez de ser redirecionado.
- * Sem caminhos, marcos nem mural (decisão 5); WhatsApp não é canal de entrega,
- * mas o link de compartilhar a oração fica.
+ * Sem caminhos nem marcos (decisão 5); o mural (Onda 2) entra por pedido, em `MuralDoPedido`.
+ * WhatsApp não é canal de entrega, mas o link de compartilhar a oração fica.
  */
 const eyebrow = "text-[11.5px] font-semibold uppercase tracking-[.3em] text-clama-gold-deep"
 const titulo = "font-display text-[clamp(44px,6vw,76px)] leading-[1.02] tracking-[-0.015em] outline-none"
@@ -197,7 +199,7 @@ function JornadaPrevia() {
         <li className={cartao}>
           <h2 className="font-display text-[23px]">Só você vê</h2>
           <p className="text-[15px] text-clama-on-cream-soft">
-            Seu clamor não é publicado. Esta página é só sua.
+            Seu clamor só vai ao mural se você escolher. Esta página é só sua.
           </p>
         </li>
       </ul>
@@ -217,6 +219,7 @@ function Historico({ primeiroNome }: { primeiroNome: string }) {
   const [pedidos, setPedidos] = useState<PedidoDaConta[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [expandedId, setExpandedId] = useState<string | null>(null)
+  const [mural, setMural] = useState<Record<string, MeuClamor>>({})
 
   const [from, setFrom] = useState("")
   const [to, setTo] = useState("")
@@ -246,6 +249,18 @@ function Historico({ primeiroNome }: { primeiroNome: string }) {
     }, 300)
     return () => clearTimeout(t)
   }, [loadPedidos])
+
+  const [versaoMural, setVersaoMural] = useState(0)
+  useEffect(() => {
+    let ativo = true
+    fetchApi<MeuClamor[]>("/api/mural/meus", { method: "GET", showToast: false }).then(
+      (meus) => ativo && setMural(Object.fromEntries(meus.map((m) => [m.pedidoId ?? "", m]))),
+      () => {}, // sem o mural, os cartões só oferecem abrir
+    )
+    return () => {
+      ativo = false
+    }
+  }, [fetchApi, versaoMural])
 
   const temFiltros = from !== "" || to !== ""
 
@@ -339,6 +354,8 @@ function Historico({ primeiroNome }: { primeiroNome: string }) {
             key={p.id}
             pedido={p}
             primeiroNome={primeiroNome}
+            meuNoMural={mural[p.id ?? ""]}
+            aoMudarMural={() => setVersaoMural((n) => n + 1)}
             expanded={expandedId === p.id}
             onToggle={() => setExpandedId((cur) => (cur === p.id ? null : (p.id ?? null)))}
           />
@@ -393,11 +410,15 @@ function statusToInfo(status: PedidoDaConta["status"]): { label: string; tom: ke
 function PedidoCard({
   pedido,
   primeiroNome,
+  meuNoMural,
+  aoMudarMural,
   expanded,
   onToggle,
 }: {
   pedido: PedidoDaConta
   primeiroNome: string
+  meuNoMural: MeuClamor | undefined
+  aoMudarMural: () => void
   expanded: boolean
   onToggle: () => void
 }) {
@@ -474,6 +495,10 @@ function PedidoCard({
         >
           {expanded ? "Recolher a oração" : "Ver oração"}
         </button>
+      )}
+
+      {(pedido.status === "ENVIADA" || pedido.status === "ORACAO_GERADA" || meuNoMural) && pedido.id && (
+        <MuralDoPedido pedidoId={pedido.id} clamor={pedido.clamor} meu={meuNoMural} aoMudar={aoMudarMural} />
       )}
 
       {podeExpandir && expanded && pedido.oracaoGerada && (

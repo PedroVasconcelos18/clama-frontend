@@ -156,7 +156,7 @@ describe("MinhaConta — histórico", () => {
     const link = screen.getByRole("link", { name: /Entrar ou criar conta/ })
     expect(link.getAttribute("href")).toMatch(/^\/login/)
     expect(spy.mock.calls.map((c) => c[0])).not.toContain("/api/conta/pedidos")
-    expect(screen.queryByText(/caminho|marco|mural|WhatsApp/i)).toBeNull() // decisão 5
+    expect(screen.queryByText(/caminho|marco|WhatsApp/i)).toBeNull() // decisão 5 (o mural entrou na Onda 2)
   })
 
   it("ORACAO_GERADA e ERRO com oração mostram 'Ver oração' sem a nota de soluço; só ENVIADA diz 'Entregue por e-mail'", async () => {

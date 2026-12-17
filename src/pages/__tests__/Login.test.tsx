@@ -372,7 +372,7 @@ describe("Login (/login)", () => {
     expect(screen.getByRole("tab", { name: "Já tenho conta" }).getAttribute("aria-selected")).toBe("true")
     expect(screen.getByLabelText("Senha")).toBeTruthy()
     expect(screen.getByText(/Esqueci minha senha/i)).toBeTruthy()
-    expect(document.body.textContent).not.toMatch(/WhatsApp|mural|caminho/i)
+    expect(document.body.textContent).not.toMatch(/WhatsApp|caminho/i)
   })
 
   it("o rodapé não promete uso restrito dos dados (a Política cobre)", () => {
