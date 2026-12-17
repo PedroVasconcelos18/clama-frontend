@@ -1,4 +1,4 @@
-import { cleanup, render, screen, waitFor, fireEvent } from "@testing-library/react"
+import { render, screen, waitFor, fireEvent } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { MemoryRouter, Routes, Route, useLocation } from "react-router-dom"
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
@@ -133,15 +133,32 @@ describe("Entrega", () => {
     }
   })
 
-  it("ofertaPagaExigeInstituicao", async () => {
+  it("oferta paga sem instituição: envia sem instituição (escolher é opcional)", async () => {
     const posts = mockar()
     renderEntrega()
     await screen.findByLabelText(/como podemos te chamar/i)
     await preencher()
     await escolher(/R\$\s?25(?!\d)/)
+    expect(await screen.findByRole("radio", { name: /Nenhuma instituição/ })).toHaveAttribute("aria-checked", "true")
     await enviar()
-    expect(await screen.findByText(/escolha a instituição/i)).toBeInTheDocument()
-    expect(posts).toHaveLength(0)
+    await waitFor(() => expect(posts).toHaveLength(1))
+    expect(posts[0]!.path).toBe("/api/doacoes")
+    expect(posts[0]!.corpo).toMatchObject({ valorCentavos: 2500 })
+    expect(posts[0]!.corpo).not.toHaveProperty("instituicao")
+  })
+
+  it("escolher uma instituição e voltar para Nenhuma envia sem instituição", async () => {
+    const posts = mockar()
+    renderEntrega()
+    await screen.findByLabelText(/como podemos te chamar/i)
+    await preencher()
+    await escolher(/R\$\s?25(?!\d)/)
+    await userEvent.click(await screen.findByRole("radio", { name: /Casa Alfa/ }))
+    await userEvent.click(screen.getByRole("radio", { name: /Nenhuma instituição/ }))
+    expect(screen.getByRole("radio", { name: /Casa Alfa/ })).toHaveAttribute("aria-checked", "false")
+    await enviar()
+    await waitFor(() => expect(posts).toHaveLength(1))
+    expect(posts[0]!.corpo).not.toHaveProperty("instituicao")
   })
 
   it("instituicaoSemMetaNaoMostraBarra", async () => {
@@ -439,21 +456,11 @@ describe("Entrega", () => {
     expect(screen.getByText(/Com a sua parte:/)).toHaveTextContent(/\+R\$\s6,00 para Casa Alfa/)
   })
 
-  it("sem nenhuma instituição com meta, o painel não promete meta antes da escolha", async () => {
+  it("pago sem instituição: o painel diz que tudo fica com o Clama", async () => {
     mockar()
     renderEntrega()
-    expect(await screen.findByText(/Aqui aparecem a meta dela neste mês/)).toBeInTheDocument()
-    cleanup()
-    mockApiFetch({
-      outras: (path) => {
-        if (path === "/api/instituicoes") return [INSTS[1]]
-        if (path === "/api/metas") return METAS
-        throw new Error(`sem mock: ${path}`)
-      },
-    })
-    renderEntrega()
-    await screen.findByRole("radio", { name: /Sem Meta/ }) // a lista já chegou
-    expect(await screen.findByText("Escolha para onde vai a sua parte. Aqui aparece quanto dela chega à instituição.")).toBeInTheDocument()
+    await escolher(/R\$\s?25(?!\d)/)
+    expect(await screen.findByText("Toda a contribuição fica com o Clama")).toBeInTheDocument()
     expect(screen.queryByText(/meta dela neste mês/)).toBeNull()
   })
 

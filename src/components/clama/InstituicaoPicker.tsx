@@ -10,7 +10,8 @@ type Props = {
   metas: Metas | null
   /** Sem `onChange` é só leitura (a home). */
   value?: number | null
-  onChange?: (id: number) => void
+  /** `null` = "Nenhuma instituição": a contribuição inteira fica com o Clama. */
+  onChange?: (id: number | null) => void
 }
 
 const arrecadadoDe = (metas: Metas | null, id: number) =>
@@ -106,6 +107,23 @@ export function InstituicaoPicker({ instituicoes, metas, value, onChange }: Prop
           {corpo(i)}
         </button>
       ))}
+      <button
+        type="button"
+        role="radio"
+        aria-checked={value == null}
+        onClick={() => onChange(null)}
+        className={cn(
+          base,
+          "transition-colors duration-[170ms] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-clama-gold-soft",
+          value == null ? "border-clama-gold-soft bg-[#fffbee]" : "border-clama-line-cream hover:border-clama-gold-soft",
+        )}
+      >
+        <span className="flex items-center gap-2">
+          <b className="flex-1 text-base">Nenhuma instituição</b>
+          {value == null && <Check className="h-4 w-4 shrink-0 text-clama-gold-soft" strokeWidth={2.4} aria-hidden="true" />}
+        </span>
+        <span className="text-[13.5px] leading-[1.4] text-clama-on-cream-soft">A contribuição inteira fica com o Clama.</span>
+      </button>
     </div>
   )
 }
@@ -122,14 +140,11 @@ export function PainelMeta({
   metas,
   gratuito,
   parte,
-  algumaMeta,
 }: {
   inst: Instituicao | null
   metas: Metas | null
   gratuito: boolean
   parte: number
-  /** Alguma instituição tem meta? Sem nenhuma, o texto de antes da escolha não promete meta. */
-  algumaMeta: boolean
 }) {
   if (gratuito) {
     return (
@@ -137,7 +152,7 @@ export function PainelMeta({
         <p className={eyebrow}>Contribuição</p>
         <h3 className="font-display text-2xl">Sua oração é feita do mesmo jeito, com ou sem contribuição.</h3>
         <p className="text-[14.5px] text-clama-on-cream-soft">
-          Se mudar de ideia, escolha um valor e a instituição parceira que vai receber a sua parte.
+          Se mudar de ideia, escolha um valor e, se quiser, uma instituição parceira para receber parte dele.
         </p>
       </div>
     )
@@ -145,12 +160,10 @@ export function PainelMeta({
   if (!inst) {
     return (
       <div className={resumo}>
-        <p className={eyebrow}>Instituição parceira</p>
-        <h3 className="font-display text-2xl">Escolha uma instituição</h3>
+        <p className={eyebrow}>Contribuição</p>
+        <h3 className="font-display text-2xl">Toda a contribuição fica com o Clama</h3>
         <p className="text-[14.5px] text-clama-on-cream-soft">
-          {algumaMeta
-            ? "Aqui aparecem a meta dela neste mês, quanto já foi arrecadado e quanto a sua parte soma."
-            : "Escolha para onde vai a sua parte. Aqui aparece quanto dela chega à instituição."}
+          Se quiser, escolha uma instituição parceira para receber parte dela. Escolher é opcional.
         </p>
       </div>
     )

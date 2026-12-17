@@ -21,7 +21,6 @@ import { corpoDoPedido, criarDoacaoAnonima } from "@/lib/api/doacoes"
 import { criarPedidoGratuito } from "@/lib/api/freemium"
 import { Turnstile, getTurnstileSiteKey, type TurnstileInstance } from "@/lib/captcha/turnstile"
 import { formatCurrency, maskCpfCnpj, reaisParaCentavos } from "@/lib/formatters"
-import { algumaTemMeta } from "@/lib/instituicoes"
 import { OFERTAS, ofertaInicial } from "@/lib/ofertas"
 import { limparRascunho, lerRascunho, type Rascunho } from "@/lib/rascunho"
 import { pedidoSchema, type PedidoFormData, type PedidoFormInput } from "@/lib/schemas/pedido"
@@ -29,7 +28,6 @@ import { TEMAS } from "@/lib/temas"
 import type { Instituicao } from "@/types/instituicao.types"
 import type { PedidoCriado, StatusPublico } from "@/types/pedido-status.types"
 
-const MSG_INSTITUICAO = "Escolha a instituição que vai receber a sua parte da contribuição."
 const MSG_LIVRE = "O valor mínimo é R$ 1,00. Se preferir, escolha Gratuito."
 const MSG_GENERICA = "Algo não saiu como o esperado. Tente novamente."
 
@@ -155,10 +153,8 @@ function EntregaForm({ rascunho }: { rascunho: Rascunho }) {
 
   function validarOferta(): boolean {
     const livreOk = !(pago && valor < 100)
-    const instOk = !pago || instId !== null
     setErroLivre(!livreOk)
-    setErroInst(instOk ? null : MSG_INSTITUICAO)
-    return livreOk && instOk
+    return livreOk
   }
 
   async function enviar(dados: PedidoFormData) {
@@ -304,7 +300,7 @@ function EntregaForm({ rascunho }: { rascunho: Rascunho }) {
             <section className="mt-2.5 flex flex-col gap-3">
               <h2 className="font-display text-[32px] leading-[1.05]">Sua contribuição</h2>
               <p className="text-clama-on-cream-soft">
-                Dê conforme o que o coração manda. Sua contribuição sustenta o Clama e uma instituição parceira. Ninguém fica sem
+                Dê conforme o que o coração manda. Sua contribuição sustenta o Clama e, se você quiser, uma instituição parceira. Ninguém fica sem
                 oração por não poder contribuir.
               </p>
               <OfertaPicker value={ofertaId} onChange={(id) => { setOfertaId(id); setErroLivre(false); setErroInst(null) }} />
@@ -326,12 +322,12 @@ function EntregaForm({ rascunho }: { rascunho: Rascunho }) {
               )}
               {pago && (
                 <fieldset className="mt-1.5 flex flex-col gap-[7px] border-0 p-0">
-                  <legend className="mb-1.5 p-0 font-display text-2xl leading-[1.15]">Para qual instituição vai a sua parte?</legend>
+                  <legend className="mb-1.5 p-0 font-display text-2xl leading-[1.15]">Quer que parte vá para uma instituição?</legend>
                   <p className="mb-1.5 text-[15px] text-clama-on-cream-soft">
                     {percentual != null
                       ? `${percentual}% da sua contribuição${parte > 0 ? ` (${formatCurrency(parte)})` : ""}`
                       : "Parte da sua contribuição"}{" "}
-                    vai para a instituição que você escolher. O restante mantém o Clama.
+                    vai para a instituição que você escolher. O restante mantém o Clama. Se preferir, deixe em "Nenhuma instituição".
                   </p>
                   <InstituicaoPicker
                     instituicoes={instituicoes}
@@ -348,7 +344,7 @@ function EntregaForm({ rascunho }: { rascunho: Rascunho }) {
               {enviando ? "Enviando..." : rotuloEnvio}
             </Button>
             <p className="text-center text-[13px] text-clama-on-cream-soft">
-              A contribuição não muda o que pedimos por você nem promete resultado. Ela sustenta o projeto e a instituição escolhida.
+              A contribuição não muda o que pedimos por você nem promete resultado. Ela sustenta o projeto e, se você escolher, uma instituição parceira.
             </p>
             {!usuario && (
               <Turnstile
@@ -383,7 +379,7 @@ function EntregaForm({ rascunho }: { rascunho: Rascunho }) {
                 Editar
               </Link>
             </div>
-            <PainelMeta inst={inst} metas={metas} gratuito={!pago} parte={parte} algumaMeta={algumaTemMeta(instituicoes)} />
+            <PainelMeta inst={inst} metas={metas} gratuito={!pago} parte={parte} />
           </aside>
         </div>
       </main>

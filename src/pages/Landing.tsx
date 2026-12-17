@@ -80,7 +80,7 @@ export default function Landing() {
               <p className="text-xs font-semibold uppercase tracking-[0.3em] text-clama-gold-soft">Contribuição</p>
               <h2 className="font-display text-4xl">Dê conforme o que o coração manda</h2>
               <p className="max-w-[52ch] text-lg text-clama-night/75">
-                Existe sempre um caminho gratuito. Ao pedir oração, quem pode contribuir sustenta o Clama e uma instituição parceira.
+                Existe sempre um caminho gratuito. Ao pedir oração, quem pode contribuir sustenta o Clama e, se quiser, uma instituição parceira.
                 Nenhuma contribuição muda a oração nem promete resultado.
               </p>
               <Link

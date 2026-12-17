@@ -38,7 +38,7 @@ const FAQ = [
   ],
   [
     "Preciso pagar para receber uma oração?",
-    "Não. Existe sempre a opção gratuita, e ela não é uma versão pior. A contribuição é livre e serve para sustentar o projeto e a instituição parceira que você escolher.",
+    "Não. Existe sempre a opção gratuita, e ela não é uma versão pior. A contribuição é livre e serve para sustentar o projeto e, se você quiser, uma instituição parceira que você escolher.",
   ],
   [
     "Quem escreve a oração?",
@@ -126,7 +126,7 @@ export default function ComoFunciona() {
               </p>
               {percentual !== null && (
                 <p className="rounded-2xl border border-clama-night/15 bg-clama-night/5 p-4 text-[15px]">
-                  Ao pedir oração: <strong>{percentual}%</strong> para a instituição que você escolhe
+                  Ao pedir oração: <strong>{percentual}%</strong> para a instituição que você escolher (opcional)
                 </p>
               )}
             </div>
