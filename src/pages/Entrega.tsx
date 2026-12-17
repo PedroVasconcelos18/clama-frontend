@@ -21,7 +21,7 @@ import { corpoDoPedido, criarDoacaoAnonima } from "@/lib/api/doacoes"
 import { criarPedidoGratuito } from "@/lib/api/freemium"
 import { VisibilidadeDoClamor, type Visibilidade } from "@/components/clama/VisibilidadeDoClamor"
 import { Turnstile, getTurnstileSiteKey, type TurnstileInstance } from "@/lib/captcha/turnstile"
-import { formatCurrency, maskCpfCnpj, reaisParaCentavos } from "@/lib/formatters"
+import { formatCurrency, maskCpfCnpj, maskDinheiro, reaisParaCentavos } from "@/lib/formatters"
 import { OFERTAS, ofertaInicial } from "@/lib/ofertas"
 import { limparRascunho, lerRascunho, type Rascunho } from "@/lib/rascunho"
 import { pedidoSchema, type PedidoFormData, type PedidoFormInput } from "@/lib/schemas/pedido"
@@ -336,10 +336,10 @@ function EntregaForm({ rascunho }: { rascunho: Rascunho }) {
                   <label htmlFor="livre" className={rotulo}>Valor da contribuição (mín. R$ 1,00)</label>
                   <input
                     id="livre"
-                    inputMode="decimal"
+                    inputMode="numeric"
                     placeholder="R$ 0,00"
                     value={livre}
-                    onChange={(e) => { setLivre(e.target.value); setErroLivre(false) }}
+                    onChange={(e) => { setLivre(maskDinheiro(e.target.value)); setErroLivre(false) }}
                     className={campo}
                     aria-invalid={erroLivre}
                     aria-describedby={erroLivre ? "erro-livre" : undefined}

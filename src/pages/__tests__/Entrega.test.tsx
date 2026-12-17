@@ -265,7 +265,18 @@ describe("Entrega", () => {
     SEM_CAMPOS_ANTIGOS(posts[0]!.corpo)
   })
 
-  it.each(["0,50", "-100"])("valor livre %s (abaixo de R$ 1 ou negativo) não envia", async (digitado) => {
+  it("valor livre tem máscara de dinheiro: digitar 1250 mostra R$ 12,50", async () => {
+    mockar()
+    renderEntrega()
+    await screen.findByLabelText(/como podemos te chamar/i)
+    await escolher(/livre/i)
+    const campo = screen.getByLabelText(/valor da contribuição/i)
+    await userEvent.type(campo, "abc-1250")
+    expect((campo as HTMLInputElement).value.replace(/\s/g, " ")).toBe("R$ 12,50")
+    expect(screen.getByRole("button", { name: /Contribuir com R\$\s12,50 e enviar/ })).toBeInTheDocument()
+  })
+
+  it.each(["0,50", "0,99"])("valor livre %s (abaixo de R$ 1) não envia", async (digitado) => {
     const posts = mockar()
     renderEntrega()
     await screen.findByLabelText(/como podemos te chamar/i)

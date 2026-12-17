@@ -76,6 +76,12 @@ export function maskTelefoneBR(value: string): string {
 
 // pt-BR: "," é sempre o decimal; só pontos, cada um seguido de 3 dígitos ("1.000", "1.234.567"), é milhar;
 // senão o último separador é o decimal ("12.50", "1.234,56", "1,234.56"). Com "-" ou sem número: 0 (inválido).
+/** Máscara de dinheiro que digita da direita: "1", "12", "1250" viram R$ 0,01, R$ 0,12, R$ 12,50. Até R$ 9.999.999,99. */
+export function maskDinheiro(value: string): string {
+  const digitos = value.replace(/\D/g, "").replace(/^0+/, "").slice(0, 9)
+  return digitos ? formatCurrency(Number(digitos)) : ""
+}
+
 export function reaisParaCentavos(s: string): number {
   if (s.includes("-")) return 0
   const t = s.replace(/[^\d,.]/g, "")
