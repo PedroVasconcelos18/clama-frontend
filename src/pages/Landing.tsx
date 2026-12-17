@@ -58,7 +58,7 @@ export default function Landing() {
           </div>
         </section>
 
-        <section className="faixa-creme px-6 py-16">
+        <section className="faixa-creme px-6 py-20">
           <div className="mx-auto max-w-5xl">
             <p className="text-xs font-semibold uppercase tracking-[0.3em] text-clama-gold-soft">Como funciona</p>
             <h2 className="mb-8 font-display text-4xl">Três passos, sem pressa</h2>
@@ -74,7 +74,7 @@ export default function Landing() {
           </div>
         </section>
 
-        <section className="faixa-creme px-6 pb-16">
+        <section className="faixa-creme px-6 py-20">
           <div className="mx-auto grid max-w-5xl gap-10 md:grid-cols-2">
             <div className="flex flex-col gap-4">
               <p className="text-xs font-semibold uppercase tracking-[0.3em] text-clama-gold-soft">Contribuição</p>

@@ -101,7 +101,7 @@ export default function ComoFunciona() {
           </div>
         </section>
 
-        <section className="faixa-creme px-6 py-16">
+        <section className="faixa-creme px-6 py-20">
           <div className="max-w-5xl mx-auto">
             <h2 className="font-display text-4xl mb-8">Do clamor à oração</h2>
             <ol className="grid gap-4 md:grid-cols-3 list-none p-0">
@@ -116,7 +116,7 @@ export default function ComoFunciona() {
           </div>
         </section>
 
-        <section className="faixa-creme px-6 pb-16">
+        <section className="faixa-creme px-6 py-20">
           <div className="mx-auto grid max-w-5xl gap-10 md:grid-cols-2">
             <div className="flex flex-col gap-3">
               <p className="font-sans text-xs font-semibold uppercase tracking-[0.3em] text-clama-gold-soft">Transparência</p>
@@ -152,7 +152,7 @@ export default function ComoFunciona() {
           </div>
         </section>
 
-        <section className="faixa-creme px-6 pb-16">
+        <section className="faixa-creme px-6 py-20">
           <div className="max-w-5xl mx-auto">
             <p className="font-sans text-xs font-semibold uppercase tracking-[0.3em] text-clama-gold-soft mb-2">
               O que o Clama não faz
