@@ -1,3 +1,5 @@
+import { PAGINAS } from "./seo"
+
 /**
  * A rota do spa-fallback é `*` (catch-all) — Vike não consegue prerenderizar
  * uma rota não-estática sem saber quais URLs gerar. Sem este hook, o build
@@ -12,5 +14,6 @@
  * agora convivendo com as páginas /blog/* prerenderizadas como HTML real).
  */
 export function onBeforePrerenderStart(): string[] {
-  return ["/"]
+  // "/" primeiro: o dist/client/index.html dele é o catch-all do vercel.json.
+  return Object.keys(PAGINAS)
 }

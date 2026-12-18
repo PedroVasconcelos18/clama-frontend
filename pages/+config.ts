@@ -9,6 +9,8 @@ export default {
   // some nessas páginas. Definir aqui no config raiz faz todas as páginas Vike
   // herdarem o mesmo favicon do Clama.
   favicon: "/favicon.svg",
+  // Sem isto o Vike emite <html lang="en"> e o Google lê o site como inglês.
+  lang: "pt-BR",
   // Título padrão da aba: como o app é SPA (React Router) e não seta
   // document.title em runtime, sem um title aqui o shell prerenderizado sai
   // sem <title> e o navegador mostra a URL (ex.: "clama.me/confirmacao") na
