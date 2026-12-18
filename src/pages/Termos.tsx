@@ -2,8 +2,8 @@ import { Link } from "react-router-dom"
 import { StickyNav } from "@/components/clama/StickyNav"
 import { Footer } from "@/components/clama/Footer"
 
-const VERSAO = "1.0"
-const DATA_VIGENCIA = "abril de 2026"
+const VERSAO = "1.1"
+const DATA_VIGENCIA = "dezembro de 2026"
 
 export default function Termos() {
   return (
@@ -47,8 +47,8 @@ export default function Termos() {
             <li><strong>Usuário:</strong> pessoa física, maior de 18 anos, que acessa e utiliza a Plataforma mediante aceite destes Termos.</li>
             <li><strong>Serviço:</strong> produção e entrega de conteúdo textual digital de apoio espiritual, elaborado com auxílio de inteligência artificial, sem natureza religiosa vinculante, confessional ou sacramental.</li>
             <li><strong>Conteúdo Gerado:</strong> texto de caráter espiritual motivacional, produzido de forma automatizada a partir das informações fornecidas pelo Usuário, entregue exclusivamente por meios digitais (e-mail ou mensagem).</li>
-            <li><strong>Pedido:</strong> solicitação formal do Usuário à geração de um Conteúdo Gerado, mediante o preenchimento do formulário eletrônico e o pagamento da contribuição correspondente.</li>
-            <li><strong>Contribuição:</strong> valor pago pelo Usuário como contraprestação pelo Serviço digital, a partir do mínimo de R$ 1,00 (um real), não configurando doação, dízimo, oferta religiosa ou qualquer obrigação de natureza confessional.</li>
+            <li><strong>Pedido:</strong> solicitação formal do Usuário à geração de um Conteúdo Gerado, mediante o preenchimento do formulário eletrônico e, quando o Usuário optar por contribuir, o pagamento da Contribuição correspondente.</li>
+            <li><strong>Contribuição:</strong> valor opcional pago pelo Usuário como contraprestação pelo Serviço digital, a partir do mínimo de R$ 1,00 (um real), não configurando doação, dízimo, oferta religiosa ou qualquer obrigação de natureza confessional.</li>
           </ul>
 
           {/* Seção 2 */}
@@ -86,7 +86,7 @@ export default function Termos() {
 
           <h3 className="font-serif text-clama-night text-lg mt-6 mb-3">3.1 Requisitos de cadastro</h3>
           <p className="text-clama-night/80 mb-4">
-            Para utilizar o Serviço, o Usuário deve: (i) ser pessoa física com capacidade civil plena, assim entendida a maioridade civil (18 anos completos) ou a emancipação legal nos termos do art. 5º, parágrafo único, do Código Civil; (ii) fornecer nome completo, endereço de e-mail válido e número de telefone celular ativo, que constituem os dados mínimos necessários à execução do Serviço e à entrega do Conteúdo Gerado; (iii) opcionalmente, informar idade e sexo, cuja coleta tem por finalidade exclusiva a personalização do Conteúdo Gerado, sendo o Usuário inteiramente livre para não fornecê-los sem que isso implique impedimento ao acesso ao Serviço; e (iv) realizar o pagamento da Contribuição antes da geração e entrega do Conteúdo.
+            Para utilizar o Serviço, o Usuário deve: (i) ser pessoa física com capacidade civil plena, assim entendida a maioridade civil (18 anos completos) ou a emancipação legal nos termos do art. 5º, parágrafo único, do Código Civil; (ii) declarar, no formulário do Pedido, ter 18 anos ou mais; (iii) fornecer nome, endereço de e-mail válido e número de CPF ou CNPJ, que constituem os dados mínimos necessários à execução do Serviço, à entrega do Conteúdo Gerado e à aplicação dos limites da modalidade gratuita; e (iv) caso opte por contribuir, realizar o pagamento da Contribuição antes da geração e entrega do Conteúdo. O Serviço pode ser utilizado gratuitamente, sem Contribuição, observados os limites da modalidade gratuita descritos na Seção 5.1.
           </p>
           <p className="text-clama-night/80 mb-4">
             O conteúdo do Pedido formulado pelo Usuário, por sua natureza, pode revelar informações de cunho emocional, espiritual, religioso ou relativo à saúde mental. Tais informações são classificadas como dados sensíveis nos termos do art. 5º, inciso II, da Lei nº 13.709/2018 (LGPD), e tratadas com fundamento no consentimento específico e destacado do Usuário, manifestado no ato do cadastro, conforme exigência do art. 11 da mesma lei. O tratamento dessas informações ocorre exclusivamente para a finalidade de geração e entrega do Conteúdo solicitado, sendo vedado qualquer uso secundário sem nova manifestação de consentimento.
@@ -136,7 +136,7 @@ export default function Termos() {
 
           <h3 className="font-serif text-clama-night text-lg mt-6 mb-3">5.1 Valor e modalidades</h3>
           <p className="text-clama-night/80 mb-4">
-            A Contribuição mínima para acesso ao Serviço é de R$ 1,00 (um real). O Clama disponibiliza planos com valores sugeridos, além de valor livre a critério do Usuário, sempre observado o mínimo estabelecido. Os pagamentos são processados por plataforma de pagamentos certificada (Mercado Pago), via Pix.
+            A Contribuição é opcional. O Usuário pode receber o Conteúdo Gerado gratuitamente, observados os limites de uso da modalidade gratuita, aplicados por e-mail e CPF ou CNPJ para prevenir abuso; o Conteúdo Gerado é produzido da mesma forma com ou sem Contribuição. Quem optar por contribuir pode escolher um dos planos com valores sugeridos ou um valor livre, a partir do mínimo de R$ 1,00 (um real). Os pagamentos são processados por plataforma de pagamentos certificada (Mercado Pago), via Pix.
           </p>
 
           <h3 className="font-serif text-clama-night text-lg mt-6 mb-3">5.2 Natureza da contribuição</h3>
@@ -214,7 +214,7 @@ export default function Termos() {
 
           <h3 className="font-serif text-clama-night text-lg mt-6 mb-3">8.1 Base legal e conformidade</h3>
           <p className="text-clama-night/80 mb-4">
-            O tratamento de dados pessoais realizado pelo Clama obedece integralmente às disposições da Lei Geral de Proteção de Dados Pessoais (LGPD — Lei nº 13.709/2018). Os dados coletados (nome, e-mail, celular e conteúdo do pedido) são tratados com base no consentimento expresso do Usuário e na execução do contrato de prestação de serviço.
+            O tratamento de dados pessoais realizado pelo Clama obedece integralmente às disposições da Lei Geral de Proteção de Dados Pessoais (LGPD — Lei nº 13.709/2018). Os dados coletados (nome, e-mail, CPF ou CNPJ e conteúdo do pedido) são tratados com base no consentimento expresso do Usuário e na execução do contrato de prestação de serviço.
           </p>
           <p className="text-clama-night/80 mb-4">
             Os dados de idade e sexo, quando fornecidos opcionalmente pelo Usuário, são tratados exclusivamente para fins de personalização do Conteúdo Gerado. O conteúdo do Pedido, por poder revelar informações de natureza emocional, espiritual, religiosa ou relativa à saúde mental, é classificado como dado sensível nos termos do art. 5º, inciso II, da LGPD, sendo seu tratamento condicionado ao consentimento específico e destacado do Usuário, conforme art. 11 da mesma lei.
@@ -306,7 +306,7 @@ export default function Termos() {
           {/* Declaração final */}
           <div className="bg-clama-night/5 border border-clama-border rounded-lg p-4 mb-6">
             <p className="text-clama-night/80 text-sm">
-              Ao clicar em "Gerar minha oração" e realizar o pagamento, o Usuário declara expressamente ter lido, compreendido e concordado com todos os termos e condições estabelecidos neste instrumento, reconhecendo que o serviço contratado tem natureza exclusivamente digital, motivacional e inspiracional, sem qualquer vínculo confessional, religioso ou de promessa de resultado sobrenatural.
+              Ao enviar o Pedido, com ou sem Contribuição, o Usuário declara expressamente ter lido, compreendido e concordado com todos os termos e condições estabelecidos neste instrumento, reconhecendo que o serviço contratado tem natureza exclusivamente digital, motivacional e inspiracional, sem qualquer vínculo confessional, religioso ou de promessa de resultado sobrenatural.
             </p>
           </div>
 
@@ -316,7 +316,7 @@ export default function Termos() {
               Clama Plataforma de Conteúdo Digital
             </p>
             <p className="text-clama-night/60 text-sm">
-              Versão {VERSAO} — Abril de 2026
+              Versão {VERSAO} — Dezembro de 2026
             </p>
           </div>
         </article>

@@ -9,7 +9,7 @@ import { Etapas } from "@/components/clama/Etapas"
 import { Button } from "@/components/ui/button"
 
 const MINIMO = 3
-const MSG_CONSENT = "Para enviar seu pedido, é preciso concordar com a política de privacidade."
+const MSG_CONSENT = "Para enviar seu pedido, é preciso ter 18 anos ou mais e concordar com a política de privacidade."
 const MSG_CURTA = "Escreva ao menos algumas palavras. Pode ser uma frase só, do jeito que vier."
 
 /** O clamor: tema (opcional) e texto. Ao continuar, tria, guarda o rascunho e vai para a entrega. */
@@ -102,7 +102,7 @@ export function ClamorForm() {
           />
           <label htmlFor="consent" className="cursor-pointer text-sm leading-relaxed text-clama-ink-soft">
             Li e concordo com a{" "}
-            <Link to="/privacidade" target="_blank" className="underline">Política de Privacidade</Link>. Meu texto é usado
+            <Link to="/privacidade" target="_blank" className="underline">Política de Privacidade</Link> e declaro ter 18 anos ou mais. Meu texto é usado
             para preparar minha oração e, com ajuda de IA, para identificar sinais de risco e, se for o caso, mostrar o
             contato do CVV.
           </label>

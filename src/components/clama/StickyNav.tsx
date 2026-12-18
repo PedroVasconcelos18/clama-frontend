@@ -36,7 +36,7 @@ export function StickyNav({ onCtaClick, showCta = true, onAfterLogout }: StickyN
   const inicial = usuario?.nomeCompleto?.trim().charAt(0).toUpperCase() || "C";
 
   // Autenticado → o clamor nasce na home. Anônimo → ancora da LP (form gratuito).
-  const destinoClamar = isAuthenticated ? "/" : "/#fazer-pedido";
+  const destinoClamar = isAuthenticated ? "/" : "/fazer-pedido";
   // O fluxo do clamor depois da home também é "Clamar".
   const noClamor = ["/entrega", "/confirmar", "/confirmado", "/confirmacao"].includes(pathname);
   const handleCtaClick = () => {

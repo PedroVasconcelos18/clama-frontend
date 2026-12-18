@@ -2,7 +2,7 @@ import { Link } from "react-router-dom"
 import { StickyNav } from "@/components/clama/StickyNav"
 import { Footer } from "@/components/clama/Footer"
 
-const VERSAO = "1.1"
+const VERSAO = "1.2"
 const DATA_VIGENCIA = "dezembro de 2026"
 
 export default function Privacidade() {
@@ -50,7 +50,13 @@ export default function Privacidade() {
 
           <h3 className="font-serif text-clama-night text-lg mt-6 mb-3">2.1 Dados fornecidos diretamente pelo Usuário</h3>
           <p className="text-clama-night/80 mb-4">
-            Para a prestação do Serviço, o Usuário fornece diretamente à Clama os dados necessários ao seu cadastro e à formulação do Pedido. São dados de fornecimento obrigatório o nome completo, o endereço de e-mail válido e o número de telefone celular ativo, que constituem os meios pelos quais o Conteúdo Gerado é entregue. São dados de fornecimento opcional a idade e o sexo do Usuário, cuja coleta tem finalidade exclusiva de personalização do Conteúdo Gerado, sendo o Usuário inteiramente livre para não os informar sem que isso comprometa o acesso ao Serviço.
+            Para a prestação do Serviço, o Usuário fornece diretamente à Clama os dados necessários ao seu cadastro e à formulação do Pedido. São dados de fornecimento obrigatório o nome, o endereço de e-mail válido, pelo qual o Conteúdo Gerado é entregue, e o número de CPF (ou de CNPJ, quando quem contribui é pessoa jurídica). O Usuário declara ainda, no formulário do Pedido, ter 18 anos ou mais (Seção 12).
+          </p>
+          <p className="text-clama-night/80 mb-4">
+            O CPF ou CNPJ é usado para duas finalidades: (i) emitir a cobrança Pix junto ao Mercado Pago, que exige a identificação do pagador, quando o Usuário opta por contribuir; e (ii) aplicar os limites da oração gratuita e prevenir fraude e abuso. Ele é armazenado de forma criptografada, não é exibido publicamente e só é compartilhado com o Mercado Pago, na emissão da cobrança. As bases legais são a execução do contrato (art. 7º, inciso V, da LGPD) e o legítimo interesse na prevenção à fraude (art. 7º, inciso IX, da LGPD).
+          </p>
+          <p className="text-clama-night/80 mb-4">
+            Quem escreve pelo formulário de contato (clama.me/contato) informa nome, e-mail e a mensagem. Esses dados são usados apenas para responder ao contato, com base no legítimo interesse (art. 7º, inciso IX, da LGPD), e chegam por e-mail à equipe do Clama, sem cadastro na Plataforma.
           </p>
           <p className="text-clama-night/80 mb-4">
             O conteúdo do Pedido formulado pelo Usuário constitui dado de fornecimento obrigatório para a geração do Conteúdo. Por sua natureza, esse campo pode revelar informações de cunho emocional, espiritual, religioso ou relativo à saúde mental do Usuário, razão pela qual é classificado como dado sensível nos termos do art. 5º, inciso II, da LGPD, estando sujeito ao regime de proteção diferenciado previsto no art. 11 da mesma lei, conforme detalhado na Seção 3 desta Política.
@@ -84,7 +90,7 @@ export default function Privacidade() {
             Os dados pessoais coletados pela Clama são tratados para finalidades determinadas, legítimas e explicitamente informadas ao Usuário no momento da coleta, em observância ao princípio da finalidade previsto no art. 6º, inciso I, da LGPD.
           </p>
           <p className="text-clama-night/80 mb-4">
-            A finalidade principal do tratamento é a execução do Serviço contratado, consistente na geração e entrega do Conteúdo Gerado personalizado com base nas informações fornecidas pelo Usuário no Pedido. Para essa finalidade, são utilizados o nome completo, o e-mail, o número de celular e o conteúdo do Pedido, com base legal na execução do contrato, nos termos do art. 7º, inciso V, da LGPD.
+            A finalidade principal do tratamento é a execução do Serviço contratado, consistente na geração e entrega do Conteúdo Gerado personalizado com base nas informações fornecidas pelo Usuário no Pedido. Para essa finalidade, são utilizados o nome, o e-mail, o CPF ou CNPJ e o conteúdo do Pedido, com base legal na execução do contrato, nos termos do art. 7º, inciso V, da LGPD.
           </p>
           <p className="text-clama-night/80 mb-4">
             Os dados de cadastro são também utilizados para a gestão do relacionamento com o Usuário, incluindo o atendimento a dúvidas, reclamações e solicitações de exercício de direitos do titular, com fundamento no legítimo interesse da Clama na manutenção de relação transparente e responsável com seus usuários, nos termos do art. 7º, inciso IX, da LGPD.
@@ -122,7 +128,7 @@ export default function Privacidade() {
             A Clama não vende, cede, aluga ou compartilha dados pessoais dos Usuários com terceiros para fins comerciais, publicitários ou de qualquer outra natureza não prevista nesta Política. O compartilhamento de dados ocorre exclusivamente nas hipóteses abaixo descritas, todas amparadas pela legislação vigente.
           </p>
           <p className="text-clama-night/80 mb-4">
-            Os dados de transação são compartilhados com o <strong>Mercado Pago</strong> (Mercado Pago Instituição de Pagamento Ltda.), instituição de pagamento regulamentada pelo Banco Central do Brasil, que atua como operadora de dados nos termos do art. 5º, inciso VII, da LGPD. O tratamento dos dados de pagamento está sujeito às disposições da LGPD e à regulamentação do Banco Central. Essa relação é regida por contrato específico de processamento de dados que impõe ao Mercado Pago obrigações equivalentes às previstas nesta Política. A Clama não tem acesso nem armazena os dados completos de cartão de crédito ou débito processados pelo Mercado Pago.
+            Os dados de transação, incluindo nome, e-mail e CPF ou CNPJ do pagador, são compartilhados com o <strong>Mercado Pago</strong> (Mercado Pago Instituição de Pagamento Ltda.), instituição de pagamento regulamentada pelo Banco Central do Brasil, que atua como operadora de dados nos termos do art. 5º, inciso VII, da LGPD. O tratamento dos dados de pagamento está sujeito às disposições da LGPD e à regulamentação do Banco Central. Essa relação é regida por contrato específico de processamento de dados que impõe ao Mercado Pago obrigações equivalentes às previstas nesta Política. A Clama não tem acesso nem armazena os dados completos de cartão de crédito ou débito processados pelo Mercado Pago.
           </p>
           <p className="text-clama-night/80 mb-4">
             Dados pessoais poderão ser compartilhados com autoridades públicas, órgãos regulatórios, o Ministério Público ou o Poder Judiciário quando exigido por lei, ordem judicial ou determinação de autoridade competente, nos termos do art. 7º, incisos II e VI, da LGPD. Nessas hipóteses, a Clama compartilhará apenas os dados estritamente necessários ao atendimento da solicitação legal.

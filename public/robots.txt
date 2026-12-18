@@ -5,6 +5,7 @@ Allow: /
 
 # Sitemap
 Sitemap: https://clama.me/sitemap.xml
+Sitemap: https://clama.me/blog/sitemap_index.xml
 
 # Disallow admin and private routes
 Disallow: /admin
@@ -15,5 +16,10 @@ Disallow: /_dev
 # Allow search engines to crawl main pages
 Allow: /
 Allow: /fazer-pedido
+Allow: /como-funciona
+Allow: /mural
+Allow: /sobre
+Allow: /contato
+Allow: /blog
 Allow: /privacidade
 Allow: /termos

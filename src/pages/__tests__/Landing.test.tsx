@@ -67,7 +67,7 @@ describe("Landing", () => {
     renderLanding()
     const rotulo = document.querySelector<HTMLElement>('label[for="consent"]')!
     expect(rotulo.textContent).toBe(
-      "Li e concordo com a Política de Privacidade. Meu texto é usado para preparar minha oração e, com ajuda de IA, para identificar sinais de risco e, se for o caso, mostrar o contato do CVV.",
+      "Li e concordo com a Política de Privacidade e declaro ter 18 anos ou mais. Meu texto é usado para preparar minha oração e, com ajuda de IA, para identificar sinais de risco e, se for o caso, mostrar o contato do CVV.",
     )
     const link = within(rotulo).getByRole("link", { name: "Política de Privacidade" })
     expect(link).toHaveAttribute("href", "/privacidade")
@@ -91,7 +91,7 @@ describe("Landing", () => {
     await userEvent.type(screen.getByRole("textbox"), "Minha casa está em pedaços")
     fireEvent.click(screen.getByRole("button", { name: /continuar/i }))
     expect(
-      await screen.findByText("Para enviar seu pedido, é preciso concordar com a política de privacidade."),
+      await screen.findByText("Para enviar seu pedido, é preciso ter 18 anos ou mais e concordar com a política de privacidade."),
     ).toBeInTheDocument()
     expect(triarMock).not.toHaveBeenCalled()
     expect(navigateMock).not.toHaveBeenCalled()
@@ -155,6 +155,6 @@ describe("Landing", () => {
   it("o CTA do menu rola até o formulário", () => {
     renderLanding()
     fireEvent.click(screen.getByRole("button", { name: /clamar agora/i }))
-    expect(window.location.hash).toBe("#fazer-pedido")
+    expect(window.location.pathname).toBe("/fazer-pedido")
   })
 })

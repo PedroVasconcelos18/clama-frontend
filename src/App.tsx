@@ -10,6 +10,8 @@ import Confirmacao from "@/pages/Confirmacao"
 import Privacidade from "@/pages/Privacidade"
 import ComoFunciona from "@/pages/ComoFunciona"
 import Termos from "@/pages/Termos"
+import Sobre from "@/pages/Sobre"
+import Contato from "@/pages/Contato"
 import NotFound from "@/pages/NotFound"
 import DevShowcase from "@/pages/_DevShowcase"
 import HealthDebug from "@/pages/HealthDebug"
@@ -73,6 +75,9 @@ export default function App() {
       <Routes>
         {/* Public routes */}
         <Route path="/" element={<Landing />} />
+        <Route path="/fazer-pedido" element={<Landing />} />
+        <Route path="/sobre" element={<Sobre />} />
+        <Route path="/contato" element={<Contato />} />
         <Route path="/entrega" element={<Entrega />} />
         <Route path="/confirmar" element={<Confirmar />} />
         <Route path="/confirmado" element={<Confirmado />} />

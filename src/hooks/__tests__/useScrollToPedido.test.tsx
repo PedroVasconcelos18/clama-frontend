@@ -28,10 +28,11 @@ describe("useScrollToPedido", () => {
     });
   }
 
-  it("returns a function that updates the URL hash to #fazer-pedido", () => {
+  it("returns a function that updates the URL to /fazer-pedido", () => {
     const { result } = renderHookWithElement();
     act(() => result.current());
-    expect(window.location.hash).toBe("#fazer-pedido");
+    expect(window.location.pathname).toBe("/fazer-pedido");
+    expect(window.location.hash).toBe("");
   });
 
   it("returns a function that triggers smooth scrollIntoView", () => {
@@ -47,10 +48,17 @@ describe("useScrollToPedido", () => {
     expect(window.history.length).toBe(startLength);
   });
 
-  it("scrolls instantly on mount when hash is #fazer-pedido", () => {
+  it("scrolls instantly on mount at /fazer-pedido", () => {
+    window.history.replaceState(null, "", "/fazer-pedido");
+    renderHookWithElement();
+    expect(scrollIntoViewSpy).toHaveBeenCalledWith({ behavior: "auto", block: "start" });
+  });
+
+  it("old /#fazer-pedido links still scroll and move to /fazer-pedido", () => {
     window.history.replaceState(null, "", "/#fazer-pedido");
     renderHookWithElement();
     expect(scrollIntoViewSpy).toHaveBeenCalledWith({ behavior: "auto", block: "start" });
+    expect(window.location.pathname + window.location.hash).toBe("/fazer-pedido");
   });
 
   it("does not scroll on mount when hash is empty", () => {

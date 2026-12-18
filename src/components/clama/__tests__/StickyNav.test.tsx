@@ -66,10 +66,10 @@ describe("StickyNav", () => {
     expect(btn.getAttribute("tabindex")).toBe("0");
   });
 
-  it("falls back to navigate('/#fazer-pedido') when onCtaClick is not provided", () => {
+  it("falls back to navigate('/fazer-pedido') when onCtaClick is not provided", () => {
     renderNav();
     fireEvent.click(screen.getByRole("button", { name: /clamar agora/i }));
-    expect(mockNavigate).toHaveBeenCalledWith("/#fazer-pedido");
+    expect(mockNavigate).toHaveBeenCalledWith("/fazer-pedido");
   });
 
   it("tem o link 'Como funciona' para /como-funciona", () => {

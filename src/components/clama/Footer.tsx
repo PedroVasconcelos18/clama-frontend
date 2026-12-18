@@ -1,10 +1,10 @@
 import { Link } from "react-router-dom";
 
-const INSTAGRAM_URL = "https://www.instagram.com/clama.me/";
-const FACEBOOK_URL =
+export const INSTAGRAM_URL = "https://www.instagram.com/clama.me/";
+export const FACEBOOK_URL =
   "https://www.facebook.com/profile.php?id=61589680407500";
 
-function InstagramIcon() {
+export function InstagramIcon() {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -19,7 +19,7 @@ function InstagramIcon() {
   );
 }
 
-function FacebookIcon() {
+export function FacebookIcon() {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -82,11 +82,17 @@ export function Footer() {
       >
         <a
           href="/blog"
-            rel="external"
+          rel="external"
           className="text-clama-ink-mute hover:text-clama-gold underline-offset-4 hover:underline"
         >
           Blog
         </a>
+        <Link
+          to="/sobre"
+          className="text-clama-ink-mute hover:text-clama-gold underline-offset-4 hover:underline"
+        >
+          Sobre
+        </Link>
       </nav>
 
       {/* Legal links */}
@@ -108,12 +114,12 @@ export function Footer() {
           Política de Privacidade
         </Link>
         <span className="text-clama-line-strong">·</span>
-        <a
-          href="mailto:contato@clama.me"
+        <Link
+          to="/contato"
           className="text-clama-ink-mute hover:text-clama-gold underline-offset-4 hover:underline"
         >
           Contato
-        </a>
+        </Link>
       </nav>
 
       {/* Legal notice */}
