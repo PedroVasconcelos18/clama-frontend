@@ -28,7 +28,6 @@ const NAO_FAZ = [
   ["Não substituímos tratamento.", "Oração caminha junto com médicos, psicólogos e redes de apoio, nunca no lugar deles."],
   ["Não ligamos contribuição a bênção.", "Quem contribui e quem não pode contribuir recebe uma oração feita do mesmo jeito."],
   ["Não fazemos ranking de fé.", "Não há pontuação nem comparação entre pessoas. Sua jornada é só sua, sem placar."],
-  ["Não escondemos quem escreve.", "A oração é escrita com ajuda de inteligência artificial a partir das suas palavras."],
 ]
 
 const FAQ = [
@@ -41,12 +40,8 @@ const FAQ = [
     "Não. Existe sempre a opção gratuita, e ela não é uma versão pior. A contribuição é livre e serve para sustentar o projeto e, se você quiser, uma instituição parceira que você escolher.",
   ],
   [
-    "Quem escreve a oração?",
-    "A oração é escrita com ajuda de inteligência artificial a partir das suas palavras. A oração é feita do mesmo jeito para todos, com ou sem contribuição.",
-  ],
-  [
     "Meu clamor fica público?",
-    "Só se você quiser. Seu clamor aparece para você na sua jornada; só a equipe do Clama e a IA que ajuda a escrever sua oração o veem, para cuidar do seu pedido. Depois de receber a oração, você pode abrir um trecho ao mural de intercessão, anônimo ou com seu nome. Nossa equipe lê antes de publicar, e ele sai do mural em 30 dias ou quando você tirar.",
+    "Só se você quiser. Seu clamor aparece para você na sua jornada; só a equipe do Clama e os sistemas que preparam sua oração o veem, para cuidar do seu pedido. Depois de receber a oração, você pode abrir um trecho ao mural de intercessão, anônimo ou com seu nome. Nossa equipe lê antes de publicar, e ele sai do mural em 30 dias ou quando você tirar.",
   ],
   [
     "Vou receber muitas mensagens?",

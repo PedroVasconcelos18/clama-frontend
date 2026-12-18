@@ -67,7 +67,7 @@ describe("Landing", () => {
     renderLanding()
     const rotulo = document.querySelector<HTMLElement>('label[for="consent"]')!
     expect(rotulo.textContent).toBe(
-      "Li e concordo com a Política de Privacidade e declaro ter 18 anos ou mais. Meu texto é usado para preparar minha oração e, com ajuda de IA, para identificar sinais de risco e, se for o caso, mostrar o contato do CVV.",
+      "Li e concordo com a Política de Privacidade e declaro ter 18 anos ou mais. Meu texto é usado para preparar minha oração, identificar sinais de risco e, se for o caso, mostrar o contato do CVV.",
     )
     const link = within(rotulo).getByRole("link", { name: "Política de Privacidade" })
     expect(link).toHaveAttribute("href", "/privacidade")

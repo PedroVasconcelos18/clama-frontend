@@ -30,7 +30,7 @@ export function ClamorForm() {
     const limpo = texto.trim()
     setErro(limpo.length < MINIMO)
     setErroConsent(!consent)
-    // Sem o aceite da política o texto não sai do aparelho (a triagem vai à IA).
+    // Sem o aceite da política o texto não sai do aparelho (a triagem sai do aparelho).
     if (limpo.length < MINIMO || !consent) return
     setEnviando(true)
     const risco = await triar(limpo) // nunca lança: null = falhou
@@ -103,8 +103,7 @@ export function ClamorForm() {
           <label htmlFor="consent" className="cursor-pointer text-sm leading-relaxed text-clama-ink-soft">
             Li e concordo com a{" "}
             <Link to="/privacidade" target="_blank" className="underline">Política de Privacidade</Link> e declaro ter 18 anos ou mais. Meu texto é usado
-            para preparar minha oração e, com ajuda de IA, para identificar sinais de risco e, se for o caso, mostrar o
-            contato do CVV.
+            para preparar minha oração, identificar sinais de risco e, se for o caso, mostrar o contato do CVV.
           </label>
         </div>
         {erroConsent && (

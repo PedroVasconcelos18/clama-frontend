@@ -6,7 +6,6 @@ import { buttonVariants } from "@/components/ui/button"
 const CRENCAS = [
   ["A oração é a mesma para todos.", "Quem contribui e quem não pode contribuir recebe uma oração feita do mesmo jeito."],
   ["Sempre existe um caminho gratuito.", "Contribuir é escolha. Ninguém fica sem oração por não poder pagar."],
-  ["Não escondemos quem escreve.", "A oração é escrita com ajuda de inteligência artificial a partir das suas palavras."],
   ["Ninguém precisa clamar sozinho.", "No mural de intercessão, quem quiser abre um trecho do seu clamor, e outras pessoas oram junto."],
 ]
 
