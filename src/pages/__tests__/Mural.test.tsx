@@ -53,6 +53,22 @@ describe("Mural", () => {
     expect(JSON.parse(String(post?.[1]?.body))).toEqual({ palavra: 2 })
     expect(within(cartao).getByText("1 oração")).toBeInTheDocument()
   })
+
+  it("'Ver mais clamores' pede pelo cursor do último cartão, soma à lista e mostra o fim", async () => {
+    const cartao = (id: number, publicadoEm: string) => ({
+      id, tema: "familia", trecho: `Clamor ${id} pela família`, autor: null, publicadoEm, oracoes: 0, orei: false, meu: false,
+    })
+    const primeira = { oracoesHoje: 0, total: 13, temMais: true, itens: Array.from({ length: 12 }, (_, i) => cartao(100 - i, `2026-12-18T1${i % 10}:00:00Z`)) }
+    const segunda = { oracoesHoje: 0, total: 13, temMais: false, itens: [cartao(50, "2026-12-01T10:00:00Z")] }
+    const spy = mockApiFetch({ outras: (path) => (path.includes("antesId=") ? segunda : primeira) })
+    abrir(<Mural />)
+    expect(await screen.findByText("Mostrando 12 de 13 clamores")).toBeInTheDocument()
+    await userEvent.click(screen.getByRole("button", { name: /Ver mais clamores/ }))
+    expect(await screen.findByText("Clamor 50 pela família")).toBeInTheDocument()
+    expect(screen.getAllByRole("article")).toHaveLength(13)
+    expect(screen.getByText("Você chegou ao fim do mural.")).toBeInTheDocument()
+    expect(spy.mock.calls.map((c) => c[0])).toContain(`/api/mural?antesDe=${encodeURIComponent("2026-12-18T11:00:00Z")}&antesId=89`)
+  })
 })
 
 describe("MuralDoPedido", () => {

@@ -4,6 +4,7 @@ import { Check, Flag, Lock } from "lucide-react"
 import { toast } from "sonner"
 
 import { StickyNav } from "@/components/clama/StickyNav"
+import { VerMais } from "@/components/clama/VerMais"
 import { Footer } from "@/components/clama/Footer"
 import { buttonVariants } from "@/components/ui/button"
 import LoadingSpinner from "@/components/utility/LoadingSpinner"
@@ -21,6 +22,7 @@ import { cn } from "@/lib/utils"
  */
 const chip =
   "min-h-[44px] rounded-full border-[1.5px] border-clama-night/20 bg-white/50 px-4 text-[14.5px] font-medium text-clama-on-cream transition-colors aria-pressed:border-clama-night aria-pressed:bg-clama-night aria-pressed:text-clama-gold"
+const POR_PAGINA = 12 // = Mural.POR_PAGINA na API
 const palavraCls =
   "min-h-[38px] rounded-[10px] border border-clama-line-cream bg-white px-3 text-[13px] text-clama-on-cream-soft aria-pressed:border-clama-gold-deep aria-pressed:bg-clama-gold/20 aria-pressed:text-clama-on-cream"
 
@@ -30,6 +32,7 @@ export default function Mural() {
   const [pagina, setPagina] = useState<PaginaDoMural | null>(null)
   const [erro, setErro] = useState(false)
   const [tentativa, setTentativa] = useState(0)
+  const [carregandoMais, setCarregandoMais] = useState(false)
 
   useEffect(() => {
     let ativo = true
@@ -44,6 +47,24 @@ export default function Mural() {
   }, [tema, usuario?.id, tentativa])
 
   const itens = pagina?.itens ?? []
+
+  // Próxima página pelo cursor do último cartão. Se o tema mudou no meio (a página foi trocada), descarta.
+  const verMais = async () => {
+    const antes = pagina
+    const ultimo = itens.at(-1)
+    if (!antes || !ultimo?.publicadoEm || ultimo.id == null) return
+    const qs = new URLSearchParams({ antesDe: ultimo.publicadoEm, antesId: String(ultimo.id) })
+    if (tema) qs.set("tema", tema)
+    setCarregandoMais(true)
+    try {
+      const p = await apiFetch<PaginaDoMural>(`/api/mural?${qs}`, { showToast: false })
+      setPagina((atual) => (atual === antes ? { ...p, itens: [...(atual.itens ?? []), ...(p.itens ?? [])] } : atual))
+    } catch {
+      toast.error("Não conseguimos carregar mais clamores. Tente de novo.")
+    } finally {
+      setCarregandoMais(false)
+    }
+  }
 
   return (
     <div className="min-h-screen faixa-funda text-clama-cream">
@@ -115,13 +136,25 @@ export default function Mural() {
                   : "O mural ainda está em silêncio. Quando alguém abrir o seu clamor, ele aparece aqui para você orar."}
               </p>
             ) : (
-              <ul className="grid list-none gap-3.5 p-0 md:grid-cols-2 lg:grid-cols-3">
-                {itens.map((c) => (
-                  <li key={c.id} className="flex">
-                    <Cartao cartao={c} logado={!!usuario} />
-                  </li>
-                ))}
-              </ul>
+              <>
+                <ul className="grid list-none gap-3.5 p-0 md:grid-cols-2 lg:grid-cols-3">
+                  {itens.map((c) => (
+                    <li key={c.id} className="flex">
+                      <Cartao cartao={c} logado={!!usuario} />
+                    </li>
+                  ))}
+                </ul>
+                {(pagina.temMais || itens.length > POR_PAGINA) && (
+                  <VerMais
+                    temMais={!!pagina.temMais}
+                    carregando={carregandoMais}
+                    aoClicar={() => void verMais()}
+                    rotulo="Ver mais clamores"
+                    fim="Você chegou ao fim do mural."
+                    contagem={`Mostrando ${itens.length} de ${Math.max(pagina.total ?? 0, itens.length)} clamores`}
+                  />
+                )}
+              </>
             )}
           </div>
         </section>

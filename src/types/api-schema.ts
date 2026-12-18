@@ -964,6 +964,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/contato": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["enviar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/doacoes": {
         parameters: {
             query?: never;
@@ -1581,6 +1597,15 @@ export interface components {
             /** Format: int64 */
             valorRepasseCentavos?: number;
         };
+        MensagemDeContato: {
+            assunto?: string;
+            consentimento?: boolean;
+            /** Format: email */
+            email: string;
+            mensagem: string;
+            nome: string;
+            turnstileToken?: string;
+        };
         MensagemPastoral: {
             mensagemPastoral?: string;
         };
@@ -1751,6 +1776,9 @@ export interface components {
             itens?: components["schemas"]["CartaoDoMural"][];
             /** Format: int64 */
             oracoesHoje?: number;
+            temMais?: boolean;
+            /** Format: int64 */
+            total?: number;
         };
         ParaAdmin: {
             conteudo?: string;
@@ -2061,6 +2089,9 @@ export interface components {
             valorBaseCentavos?: number;
             /** Format: int64 */
             valorCentavos?: number;
+        };
+        Resposta: {
+            mensagemPastoral?: string;
         };
         RespostaDoWebhook: {
             status?: string;
@@ -3882,6 +3913,8 @@ export interface operations {
             query?: {
                 from?: string;
                 to?: string;
+                antes?: string;
+                limite?: number;
             };
             header?: never;
             path?: never;
@@ -3920,6 +3953,30 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["MensagemPastoral"];
+                };
+            };
+        };
+    };
+    enviar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MensagemDeContato"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Resposta"];
                 };
             };
         };
@@ -4062,6 +4119,8 @@ export interface operations {
         parameters: {
             query?: {
                 tema?: string;
+                antesDe?: string;
+                antesId?: number;
             };
             header?: never;
             path?: never;

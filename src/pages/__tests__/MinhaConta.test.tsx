@@ -60,7 +60,7 @@ describe("MinhaConta — histórico", () => {
   it("lista /api/conta/pedidos com o valor formatado e 'Ver Pix' só no que aguarda pagamento", async () => {
     const spy = mockApiFetch({
       usuario: usuarioFixture,
-      outras: (path) => (path === "/api/conta/pedidos" ? PEDIDOS : []),
+      outras: (path) => (path.startsWith("/api/conta/pedidos") ? PEDIDOS : []),
     })
     abrir()
     // Valor, não o plano inferido ("Livre").
@@ -71,7 +71,32 @@ describe("MinhaConta — histórico", () => {
     expect(links).toHaveLength(1)
     expect(links[0]!.getAttribute("href")).toBe(`/confirmacao?pedido_id=${PENDENTE}`)
     expect(screen.queryByText(/WhatsApp|E-mail$/)).toBeNull() // sem canal (D5)
-    await waitFor(() => expect(spy.mock.calls.map((c) => c[0])).toContain("/api/conta/pedidos"))
+    await waitFor(() => expect(spy.mock.calls.map((c) => c[0])).toContain("/api/conta/pedidos?limite=11"))
+  })
+
+  it("10 por vez, agrupados por mês; 'Ver clamores anteriores' pede pelo cursor e acaba no começo da jornada", async () => {
+    const pedido = (n: number, criadoEm: string) => ({
+      id: `bbbbbbbb-0000-0000-0000-${String(n).padStart(12, "0")}`,
+      status: "ENVIADA", plano: "Gratuito", valorCentavos: 0, gratuito: true, criadoEm, tema: null, clamor: null,
+    })
+    // 11 de dezembro e novembro (o 11º só diz que há mais) e, depois do cursor, 2 de outubro
+    const primeira = Array.from({ length: 11 }, (_, i) => pedido(i, i < 6 ? `2026-12-${String(20 - i).padStart(2, "0")}T15:00:00Z` : `2026-11-${String(20 - i).padStart(2, "0")}T15:00:00Z`))
+    const segunda = [pedido(20, "2026-10-05T15:00:00Z"), pedido(21, "2026-10-01T15:00:00Z")]
+    const spy = mockApiFetch({
+      usuario: usuarioFixture,
+      outras: (path) => (path.startsWith("/api/conta/pedidos") ? (path.includes("antes=") ? segunda : primeira) : []),
+    })
+    abrir()
+    expect(await screen.findByRole("heading", { level: 3, name: "dezembro de 2026" })).toBeInTheDocument()
+    expect(screen.getByRole("heading", { level: 3, name: "novembro de 2026" })).toBeInTheDocument()
+    expect(screen.getAllByText("Oração gratuita")).toHaveLength(10)
+    expect(screen.queryByText(/\d+ pedidos/)).toBeNull() // sem total enquanto há mais
+    await userEvent.click(screen.getByRole("button", { name: /Ver clamores anteriores/ }))
+    expect(await screen.findByRole("heading", { level: 3, name: "outubro de 2026" })).toBeInTheDocument()
+    expect(screen.getAllByText("Oração gratuita")).toHaveLength(12)
+    expect(spy.mock.calls.map((c) => c[0])).toContain(`/api/conta/pedidos?limite=11&antes=${encodeURIComponent("2026-11-11T15:00:00Z")}`)
+    expect(screen.getByText("Aqui começa a sua jornada.")).toBeInTheDocument()
+    expect(screen.getByText("12 pedidos")).toBeInTheDocument()
   })
 
   it("lista os comentários do blog e só apaga depois de confirmar", async () => {
@@ -101,7 +126,7 @@ describe("MinhaConta — histórico", () => {
   it("o título é Sua jornada, com Meus clamores, o rótulo do tema e a oração de quem está ENVIADA", async () => {
     mockApiFetch({
       usuario: usuarioFixture,
-      outras: (path) => (path === "/api/conta/pedidos" ? PEDIDOS : []),
+      outras: (path) => (path.startsWith("/api/conta/pedidos") ? PEDIDOS : []),
     })
     abrir()
     expect(await screen.findByRole("heading", { level: 1, name: /Sua jornada/ })).toBeInTheDocument()
@@ -116,7 +141,7 @@ describe("MinhaConta — histórico", () => {
   it("não há aba Novo pedido: há um link Fazer um clamor para /", async () => {
     mockApiFetch({
       usuario: usuarioFixture,
-      outras: (path) => (path === "/api/conta/pedidos" ? PEDIDOS : []),
+      outras: (path) => (path.startsWith("/api/conta/pedidos") ? PEDIDOS : []),
     })
     abrir()
     await screen.findByText("Luto")
@@ -128,7 +153,7 @@ describe("MinhaConta — histórico", () => {
   it("mostra o texto do clamor; clamor purgado (null) não deixa 'null' nem bloco vazio", async () => {
     mockApiFetch({
       usuario: usuarioFixture,
-      outras: (path) => (path === "/api/conta/pedidos" ? PEDIDOS : []),
+      outras: (path) => (path.startsWith("/api/conta/pedidos") ? PEDIDOS : []),
     })
     const { container } = abrir()
     expect(await screen.findByText("Minha mãe partiu e a casa ficou em silêncio.")).toBeInTheDocument()
@@ -140,7 +165,7 @@ describe("MinhaConta — histórico", () => {
   it("no celular o Sair do cabeçalho some; a jornada tem o próprio Sair (sm:hidden) que encerra a sessão", async () => {
     const spy = mockApiFetch({
       usuario: usuarioFixture,
-      outras: (path) => (path === "/api/conta/pedidos" ? PEDIDOS : path === "/api/auth/logout" ? {} : []),
+      outras: (path) => (path.startsWith("/api/conta/pedidos") ? PEDIDOS : path === "/api/auth/logout" ? {} : []),
     })
     abrir()
     const sair = await screen.findByRole("button", { name: "Sair" })
@@ -155,7 +180,7 @@ describe("MinhaConta — histórico", () => {
     expect(await screen.findByRole("heading", { level: 1, name: /Sua jornada/ })).toBeInTheDocument()
     const link = screen.getByRole("link", { name: /Entrar ou criar conta/ })
     expect(link.getAttribute("href")).toMatch(/^\/login/)
-    expect(spy.mock.calls.map((c) => c[0])).not.toContain("/api/conta/pedidos")
+    expect(spy.mock.calls.map((c) => c[0])).not.toContain("/api/conta/pedidos?limite=11")
     expect(screen.queryByText(/caminho|marco|WhatsApp/i)).toBeNull() // decisão 5 (o mural entrou na Onda 2)
   })
 
@@ -164,7 +189,7 @@ describe("MinhaConta — histórico", () => {
     mockApiFetch({
       usuario: usuarioFixture,
       outras: (path) =>
-        path === "/api/conta/pedidos"
+        path.startsWith("/api/conta/pedidos")
           ? [
               { ...base, id: "g", status: "ORACAO_GERADA", oracaoGerada: "Oração gerada." },
               { ...base, id: "e", status: "ERRO", oracaoGerada: "Oração com e-mail em falha." },
@@ -188,7 +213,7 @@ describe("MinhaConta — histórico", () => {
     mockApiFetch({
       usuario: usuarioFixture,
       outras: (path) =>
-        path === "/api/conta/pedidos"
+        path.startsWith("/api/conta/pedidos")
           ? [{ ...PEDIDOS[1], oracaoGerada: "Senhor.\nAmém.\n— Nota de acolhimento —\nLigue 188.\n\n“Vinde.” Mt 11:28" }]
           : [],
     })

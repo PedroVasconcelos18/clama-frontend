@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import { Lock, X } from "lucide-react"
 import { toast } from "sonner"
@@ -20,6 +20,7 @@ import type { components } from "@/types/api-schema"
 import { formatCurrency } from "@/lib/formatters"
 import { TEMAS } from "@/lib/temas"
 import { MuralDoPedido } from "@/components/clama/MuralDoPedido"
+import { VerMais } from "@/components/clama/VerMais"
 import type { MeuClamor } from "@/lib/api/mural"
 
 /**
@@ -214,6 +215,13 @@ function JornadaPrevia() {
 const campoData =
   "min-h-[44px] rounded-[14px] border border-clama-line-cream bg-white px-3 text-sm text-clama-on-cream outline-none focus:border-clama-gold-deep"
 
+const POR_VEZ = 10
+
+/** "dezembro de 2026", no fuso de São Paulo (o cabeçalho põe em caixa alta). */
+function mesDe(iso: string | undefined): string {
+  return iso ? new Date(iso).toLocaleDateString("pt-BR", { month: "long", year: "numeric", timeZone: "America/Sao_Paulo" }) : ""
+}
+
 function Historico({ primeiroNome }: { primeiroNome: string }) {
   const { fetchApi } = useApi()
   const [pedidos, setPedidos] = useState<PedidoDaConta[] | null>(null)
@@ -224,24 +232,53 @@ function Historico({ primeiroNome }: { primeiroNome: string }) {
   const [from, setFrom] = useState("")
   const [to, setTo] = useState("")
 
-  const loadPedidos = useCallback(async () => {
-    setError(null)
-    try {
-      const params = new URLSearchParams()
+  const [temMais, setTemMais] = useState(false)
+  const [carregandoMais, setCarregandoMais] = useState(false)
+  const geracao = useRef(0) // filtro novo invalida um "ver anteriores" que ainda está no ar
+
+  // Pede um a mais que a página: se vier, há anteriores.
+  const buscar = useCallback(
+    async (antes?: string) => {
+      const params = new URLSearchParams({ limite: String(POR_VEZ + 1) })
       if (from) params.set("from", from)
       if (to) params.set("to", to)
-      const qs = params.toString()
-      const url = `/api/conta/pedidos${qs ? `?${qs}` : ""}`
-      const data = await fetchApi<PedidoDaConta[]>(url, {
-        method: "GET",
-        showToast: false,
-      })
-      setPedidos(data)
+      if (antes) params.set("antes", antes)
+      const data = await fetchApi<PedidoDaConta[]>(`/api/conta/pedidos?${params}`, { method: "GET", showToast: false })
+      return { lista: data.slice(0, POR_VEZ), mais: data.length > POR_VEZ }
+    },
+    [fetchApi, from, to],
+  )
+
+  const loadPedidos = useCallback(async () => {
+    const g = ++geracao.current
+    setError(null)
+    try {
+      const { lista, mais } = await buscar()
+      if (g !== geracao.current) return
+      setPedidos(lista)
+      setTemMais(mais)
     } catch (err) {
       const e = err as PastoralApiError
       setError(e.pastoralMessage ?? "Não conseguimos carregar seus pedidos.")
     }
-  }, [fetchApi, from, to])
+  }, [buscar])
+
+  const verAnteriores = async () => {
+    const ultimo = pedidos?.at(-1)
+    if (!ultimo?.criadoEm) return
+    const g = geracao.current
+    setCarregandoMais(true)
+    try {
+      const { lista, mais } = await buscar(ultimo.criadoEm)
+      if (g !== geracao.current) return
+      setPedidos((atual) => [...(atual ?? []), ...lista])
+      setTemMais(mais)
+    } catch {
+      toast.error("Não conseguimos carregar os clamores anteriores. Tente de novo.")
+    } finally {
+      setCarregandoMais(false)
+    }
+  }
 
   useEffect(() => {
     const t = setTimeout(() => {
@@ -306,7 +343,7 @@ function Historico({ primeiroNome }: { primeiroNome: string }) {
           <X aria-hidden className="h-3.5 w-3.5" />
           Limpar
         </button>
-        {pedidos !== null && (
+        {pedidos !== null && !temMais && (
           <span className="ml-auto text-clama-on-cream-mute">
             {pedidos.length} {pedidos.length === 1 ? "pedido" : "pedidos"}
           </span>
@@ -349,17 +386,36 @@ function Historico({ primeiroNome }: { primeiroNome: string }) {
         ))}
 
       {!error &&
-        pedidos?.map((p) => (
-          <PedidoCard
-            key={p.id}
-            pedido={p}
-            primeiroNome={primeiroNome}
-            meuNoMural={mural[p.id ?? ""]}
-            aoMudarMural={() => setVersaoMural((n) => n + 1)}
-            expanded={expandedId === p.id}
-            onToggle={() => setExpandedId((cur) => (cur === p.id ? null : (p.id ?? null)))}
-          />
-        ))}
+        pedidos?.map((p, i) => {
+          const mes = mesDe(p.criadoEm)
+          return (
+            <Fragment key={p.id}>
+              {(i === 0 || mes !== mesDe(pedidos[i - 1]?.criadoEm)) && (
+                <h3 className="mt-3 flex items-center gap-3 text-[12px] font-semibold uppercase tracking-[.18em] text-clama-gold-deep after:h-px after:flex-1 after:bg-clama-line-cream">
+                  {mes}
+                </h3>
+              )}
+              <PedidoCard
+                pedido={p}
+                primeiroNome={primeiroNome}
+                meuNoMural={mural[p.id ?? ""]}
+                aoMudarMural={() => setVersaoMural((n) => n + 1)}
+                expanded={expandedId === p.id}
+                onToggle={() => setExpandedId((cur) => (cur === p.id ? null : (p.id ?? null)))}
+              />
+            </Fragment>
+          )
+        })}
+
+      {!error && pedidos !== null && (temMais || pedidos.length > POR_VEZ) && (
+        <VerMais
+          temMais={temMais}
+          carregando={carregandoMais}
+          aoClicar={() => void verAnteriores()}
+          rotulo="Ver clamores anteriores"
+          fim="Aqui começa a sua jornada."
+        />
+      )}
     </section>
   )
 }
