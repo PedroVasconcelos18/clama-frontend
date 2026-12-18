@@ -14,7 +14,7 @@ import type { Instituicao } from "@/types/instituicao.types"
 
 const PASSOS = [
   ["Escreva seu clamor", "Com suas palavras. Se quiser, escolha um tema para começar."],
-  ["Receba sua oração", "Sua oração é escrita com ajuda de IA a partir das suas palavras e chega no seu e-mail."],
+  ["Receba sua oração", "Uma oração personalizada para o seu clamor, feita a partir das suas palavras. Ela chega na tela e no seu e-mail."],
   ["Guarde sua jornada", "Com uma conta, você guarda suas orações e vê tudo o que já pediu."],
 ]
 
@@ -43,7 +43,7 @@ export default function Landing() {
                 Ninguém precisa clamar <em className="text-clama-gold">sozinho</em>.
               </h1>
               <p className="max-w-[34ch] text-lg text-clama-cream/80">
-                Escreva o que pesa no seu coração. Você recebe uma oração escrita com ajuda de IA a partir das suas palavras.
+                Escreva o que pesa no seu coração. Você recebe uma oração feita especialmente para você e para o que você está sentindo.
               </p>
               <figure className="m-0 hidden max-w-[44ch] sm:block">
                 <blockquote className="font-verse text-xl italic text-clama-cream/90">

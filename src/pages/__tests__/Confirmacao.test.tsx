@@ -97,7 +97,7 @@ describe("Confirmacao", () => {
     expect(await screen.findByText("Confirme seu e-mail")).toBeInTheDocument()
     expect(screen.getByText(/O link vale 24 horas/)).toBeInTheDocument()
     expect(chamadas("POST", `/api/pedidos/${ID}/pix`)).toBe(0)
-    expect(screen.getByText("Atualizando status...")).toBeInTheDocument()
+    expect(screen.getByText("Preparando sua oração...")).toBeInTheDocument()
   })
 
   it("confirmação expirada: avisa, para de consultar e não pede Pix", async () => {
@@ -105,7 +105,7 @@ describe("Confirmacao", () => {
     abrir()
     expect(await screen.findByText("O link de confirmação venceu")).toBeInTheDocument()
     expect(chamadas("POST", `/api/pedidos/${ID}/pix`)).toBe(0)
-    expect(screen.queryByText("Atualizando status...")).toBeNull()
+    expect(screen.queryByText("Preparando sua oração...")).toBeNull()
   })
 
   it("faz polling a cada 5 s e troca a tela quando o pagamento cai, sem pedir outro Pix", async () => {
@@ -212,14 +212,14 @@ describe("Confirmacao", () => {
     expect(spy.mock.calls.some(([p]) => p === "/api/pedidos" || p === "/api/doacoes")).toBe(false)
   })
 
-  it("Pix que não saiu: sem 'Escaneie' nem 'Atualizando status...', com 'Tentar de novo' e volta para editar", async () => {
+  it("Pix que não saiu: sem 'Escaneie' nem 'Preparando sua oração...', com 'Tentar de novo' e volta para editar", async () => {
     salvarRascunho({ tema: null, texto: "Meu clamor", risco: false, consentAceito: true })
     const msg = "Não conseguimos gerar o Pix agora."
     pix = () => Promise.reject(new PastoralApiError("Erro", "pagamento_indisponivel", msg, 503))
     abrir()
     expect(await screen.findByText(msg)).toBeInTheDocument()
     expect(screen.queryByText(/Escaneie o QR code/)).toBeNull()
-    expect(screen.queryByText("Atualizando status...")).toBeNull()
+    expect(screen.queryByText("Preparando sua oração...")).toBeNull()
     expect(screen.getByRole("button", { name: "Tentar de novo" })).toBeInTheDocument()
     await userEvent.click(screen.getByRole("link", { name: "Voltar e editar meu clamor" }))
     expect(screen.getByText("tela de entrega")).toBeInTheDocument()
@@ -292,17 +292,17 @@ describe("Confirmacao", () => {
     const gets = () => chamadas("GET", `/api/pedidos/${ID}`)
     abrir()
     await waitFor(() => expect(gets()).toBe(1))
-    expect(screen.getByText("Atualizando status...")).toBeInTheDocument()
+    expect(screen.getByText("Preparando sua oração...")).toBeInTheDocument()
     await act(() => vi.advanceTimersByTimeAsync(179 * 5000))
     expect(gets()).toBe(180)
     expect(await screen.findByText(/ainda está sendo preparada e chegará no seu e-mail/)).toBeInTheDocument()
-    expect(screen.queryByText("Atualizando status...")).toBeNull()
+    expect(screen.queryByText("Preparando sua oração...")).toBeNull()
     await act(() => vi.advanceTimersByTimeAsync(30_000))
     expect(gets()).toBe(180) // parou
 
     await userEvent.click(screen.getByRole("button", { name: "Atualizar" }))
     await waitFor(() => expect(gets()).toBe(181))
-    expect(screen.getByText("Atualizando status...")).toBeInTheDocument()
+    expect(screen.getByText("Preparando sua oração...")).toBeInTheDocument()
   })
 
   describe("oração na tela e senha na hora", () => {
@@ -310,17 +310,25 @@ describe("Confirmacao", () => {
       status = { id: ID, status: "ENVIADA", oracaoGerada: "Senhor, ouve o clamor." }
     }
 
-    it("oracaoEnviadaMostraTextoEAvisoDeIa", async () => {
+    it("oracaoEnviadaMostraTextoSemFalarDeIa", async () => {
       enviada()
       const imprimir = vi.spyOn(window, "print").mockImplementation(() => {})
       abrir()
       const oracao = await screen.findByText("Senhor, ouve o clamor.")
       expect(oracao.closest("[data-imprimir]")).not.toBeNull()
-      expect(screen.getByText("Escrita com ajuda de IA a partir das suas palavras.")).toBeInTheDocument()
+      expect(screen.getByText("Oração personalizada para o seu clamor.")).toBeInTheDocument()
+      expect(document.body.textContent).not.toMatch(/\bIA\b|intelig[eê]ncia artificial/i)
       await userEvent.click(screen.getByRole("button", { name: "Imprimir ou salvar em PDF" }))
       expect(imprimir).toHaveBeenCalledOnce()
       expect(screen.getAllByRole("link", { name: /whatsapp/i }).length).toBeGreaterThan(0)
       expect(document.body.textContent).not.toMatch(/Marta|intercessor/i)
+    })
+
+    it("com a oração pronta, quem escolheu o mural sabe que a equipe lê antes", async () => {
+      enviada()
+      abrir(`?pedido_id=${ID}`, { mural: "ANONIMO" })
+      await screen.findByText("Senhor, ouve o clamor.")
+      expect(screen.getByText(/depois que nossa equipe ler/)).toBeInTheDocument()
     })
 
     it("a espera nao fala de intercessor nem de mural", async () => {
@@ -328,7 +336,7 @@ describe("Confirmacao", () => {
       abrir()
       expect(
         await screen.findByText(
-          "Estamos escrevendo sua oração com ajuda de IA, a partir das suas palavras. Ela também chega no seu e-mail. Pode fechar esta página, nada se perde.",
+          "Sua oração está sendo preparada. Em alguns instantes, uma oração feita especialmente para você e para o que você está sentindo aparece aqui. Ela também chega no seu e-mail. Pode fechar esta página, nada se perde.",
         ),
       ).toBeInTheDocument()
       expect(document.body.textContent).not.toMatch(/Marta|intercessor|mural|quem também clamou/i)
@@ -400,7 +408,7 @@ describe("Confirmacao", () => {
       abrir(`?pedido_id=${ID}`, { nome: "  Maria Aparecida " })
       expect(await screen.findByRole("heading", { level: 1, name: "Seu clamor foi recebido, Maria." })).toBeInTheDocument()
       expect(screen.getByText("Em oração")).toBeInTheDocument()
-      expect(screen.getByText(/ajuda de IA/)).toBeInTheDocument()
+      expect(screen.getByText(/está sendo preparada/)).toBeInTheDocument()
       expect(screen.getByRole("list", { name: "Etapas" })).toBeInTheDocument()
     })
 

@@ -24,7 +24,7 @@ import PastoralAlert from "@/components/utility/PastoralAlert";
 import LoadingSpinner from "@/components/utility/LoadingSpinner";
 
 const MSG_PREPARANDO =
-  "Estamos escrevendo sua oração com ajuda de IA, a partir das suas palavras. Ela também chega no seu e-mail. Pode fechar esta página, nada se perde.";
+  "Sua oração está sendo preparada. Em alguns instantes, uma oração feita especialmente para você e para o que você está sentindo aparece aqui. Ela também chega no seu e-mail. Pode fechar esta página, nada se perde.";
 // Enquanto a oração não chega. Sem status ainda é só o carregando (não sabemos se é Pix).
 const EM_ORACAO: (StatusPedido | undefined)[] = ["PAGO", "GERANDO_ORACAO", "ORACAO_GERADA", "AGUARDANDO_NOVA_TENTATIVA"];
 const linha = cn(buttonVariants({ variant: "linha", size: null }));
@@ -135,7 +135,7 @@ export default function Confirmacao() {
   const [searchParams] = useSearchParams();
   const pedidoId = searchParams.get("pedido_id");
   // O token de senha chega só pelo state do router (nunca pela URL).
-  const estado = useLocation().state as { tokenDeSenha?: string | null; nome?: string } | null;
+  const estado = useLocation().state as { tokenDeSenha?: string | null; nome?: string; mural?: string } | null;
   const tokenDeSenha = estado?.tokenDeSenha;
   const estadoNome = estado?.nome;
   const { usuario } = useSessao();
@@ -357,7 +357,7 @@ export default function Confirmacao() {
                       )}
                       {versiculo && <p className="vs whitespace-pre-line">{versiculo}</p>}
                       <p className="mt-6 text-[12.5px] text-clama-ink-mute">
-                        Escrita com ajuda de IA a partir das suas palavras.
+                        Oração personalizada para o seu clamor.
                       </p>
                     </article>
                     <div className="flex flex-wrap justify-center gap-x-[18px] gap-y-1">
@@ -370,6 +370,12 @@ export default function Confirmacao() {
                     </div>
                     {status && SOBRE_O_EMAIL[status] && (
                       <p className="text-[12.5px] text-clama-ink-mute">{SOBRE_O_EMAIL[status]}</p>
+                    )}
+                    {estado?.mural && estado.mural !== "SO_EU" && (
+                      <p className="text-[12.5px] text-clama-ink-mute">
+                        Seu clamor vai para o <Link to="/mural" className="underline">mural</Link> depois que nossa equipe ler.
+                        Você acompanha na sua jornada.
+                      </p>
                     )}
                   </>
                 ) : (
@@ -490,7 +496,7 @@ export default function Confirmacao() {
                       ) : (
                         <div className="flex items-center justify-center gap-2 text-clama-ink-mute text-sm">
                           <LoadingSpinner size={16} />
-                          <span>Atualizando status...</span>
+                          <span>Preparando sua oração...</span>
                         </div>
                       )
                     )}

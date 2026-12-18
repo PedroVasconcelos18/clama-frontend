@@ -538,7 +538,7 @@ function OracaoExpandida({ texto, primeiroNome, porEmail }: { texto: string; pri
           </aside>
         )}
         {versiculo && <p className="vs whitespace-pre-line">{versiculo}</p>}
-        <p className="mt-6 text-[12.5px] text-clama-ink-mute">Escrita com ajuda de IA a partir das suas palavras.</p>
+        <p className="mt-6 text-[12.5px] text-clama-ink-mute">Oração personalizada para o seu clamor.</p>
       </div>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-clama-on-cream-mute">
         {porEmail && <span>Entregue por e-mail</span>}

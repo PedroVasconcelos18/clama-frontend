@@ -6,7 +6,7 @@ import { buttonVariants } from "@/components/ui/button"
 const CRENCAS = [
   ["A oração é a mesma para todos.", "Quem contribui e quem não pode contribuir recebe uma oração feita do mesmo jeito."],
   ["Sempre existe um caminho gratuito.", "Contribuir é escolha. Ninguém fica sem oração por não poder pagar."],
-  ["Não escondemos quem escreve.", "A oração é escrita com ajuda de inteligência artificial a partir das suas palavras, e dizemos isso em todo lugar."],
+  ["Não escondemos quem escreve.", "A oração é escrita com ajuda de inteligência artificial a partir das suas palavras."],
   ["Ninguém precisa clamar sozinho.", "No mural de intercessão, quem quiser abre um trecho do seu clamor, e outras pessoas oram junto."],
 ]
 
@@ -32,8 +32,8 @@ export default function Sobre() {
             <div className="flex flex-col gap-4">
               <h2 className="font-display text-4xl">O que é o Clama</h2>
               <p className="text-lg text-clama-night/75">
-                Você escreve seu clamor com suas palavras e, se ajudar, escolhe um tema. A oração é escrita com ajuda de
-                inteligência artificial a partir do que você escreveu e chega na tela e no seu e-mail.
+                Você escreve seu clamor com suas palavras e, se ajudar, escolhe um tema. Você recebe uma oração
+                personalizada para o seu clamor, que chega na tela e no seu e-mail.
               </p>
               <p className="text-lg text-clama-night/75">
                 Com uma conta, você guarda suas orações e acompanha a sua jornada. Quem pode contribuir sustenta o projeto

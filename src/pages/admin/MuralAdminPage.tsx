@@ -95,7 +95,7 @@ function Item({ clamor: c, aoMudar }: { clamor: ClamorParaAdmin; aoMudar: () => 
     <article className="space-y-3 rounded-md border border-clama-gold/20 bg-clama-night p-4">
       <div className="flex flex-wrap items-center gap-2 text-xs">
         {c.denunciado && <span className="rounded bg-red-500/20 px-2 py-0.5 font-semibold text-red-300">Denunciado</span>}
-        {c.sinalizado && <span className="rounded bg-amber-500/20 px-2 py-0.5 font-semibold text-amber-300">Pode ter dado pessoal</span>}
+        {c.sinalizado && <span title="O texto pode ter telefone, e-mail ou link, ou o pedido não passou pela triagem de risco (pedidos de antes de 17/12/2026)." className="rounded bg-amber-500/20 px-2 py-0.5 font-semibold text-amber-300">Ler com atenção</span>}
         <span className="rounded bg-clama-gold/15 px-2 py-0.5 text-clama-gold">{TEMAS.find((t) => t.id === c.tema)?.rotulo ?? "Sem tema"}</span>
         <span className="text-clama-cream/60">
           {c.comNome ? `Com nome: ${c.autor ?? "—"}` : `Anônimo (conta: ${c.autor ?? "—"})`} · enviado {tempoRelativo(c.criadoEm ?? "")}

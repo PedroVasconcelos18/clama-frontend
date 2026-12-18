@@ -14,8 +14,8 @@ const PASSOS = [
     d: "Escreve com suas palavras e escolhe um tema, se ajudar. Se quiser contribuir, escolhe também a instituição que recebe parte do valor. Não precisa de conta.",
   },
   {
-    t: "Sua oração é escrita com ajuda de IA a partir das suas palavras",
-    d: "Você recebe a oração na tela e também no seu e-mail.",
+    t: "Você recebe uma oração personalizada para o seu clamor",
+    d: "Feita a partir das suas palavras e do que você está sentindo. Ela aparece na tela e também chega no seu e-mail.",
   },
   {
     t: "Com uma conta, você guarda suas orações",

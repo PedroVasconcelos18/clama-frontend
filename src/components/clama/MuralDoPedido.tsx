@@ -45,7 +45,7 @@ export function MuralDoPedido({
         body: JSON.stringify({ pedidoId, trecho: trecho.trim(), comNome, consentimento }),
         showToast: false,
       })
-      toast.success("Recebemos. Nossa equipe lê antes de levar ao mural.")
+      toast.success("Recebemos! Seu texto aparece no mural assim que nossa equipe ler.")
       setAberto(false)
       aoMudar()
     } catch (err) {
@@ -83,7 +83,8 @@ export function MuralDoPedido({
       <div className="flex flex-col gap-2 rounded-2xl border border-clama-line-cream bg-white/70 px-4 py-3.5 text-sm text-clama-on-cream-soft">
         {meu.status === "PENDENTE" ? (
           <p>
-            <strong className="text-clama-on-cream">Mural:</strong> aguardando a leitura da nossa equipe.
+            <strong className="text-clama-on-cream">Mural:</strong> recebemos seu texto. Nossa equipe lê antes de publicar e, assim
+            que aprovar, ele aparece no <Link to="/mural" className="underline">mural</Link>.
           </p>
         ) : (
           <>

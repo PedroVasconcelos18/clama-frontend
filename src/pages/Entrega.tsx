@@ -199,7 +199,7 @@ function EntregaForm({ rascunho }: { rascunho: Rascunho }) {
       }
       // O pago guarda o rascunho até o Pix cair (a Confirmação limpa): se o Pix falhar, dá para voltar e editar.
       if (!pago) limparRascunho()
-      if (id) navigate(`/confirmacao?pedido_id=${id}`, { state: { nome: dados.nome } }) // a espera chama pelo nome
+      if (id) navigate(`/confirmacao?pedido_id=${id}`, { state: { nome: dados.nome, mural } }) // a espera chama pelo nome
       else navigate("/confirmado", { state: { email: dados.email } }) // só em memória, nunca na URL
     } catch (err) {
       const e = err as PastoralApiError
